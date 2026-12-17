@@ -1,4 +1,6 @@
-"""Specific rates per cell: growth, death, consumption, production."""
+"""
+Specific rates per cell: growth, death, consumption, production.
+"""
 import numpy as np
 
 
@@ -7,6 +9,19 @@ def kinetic_rates(X, S, W, par):
 
     S and W may be scalars or arrays of the same shape (one entry per run),
     which lets many scenarios share one call (see scenarios.py, stochastic.py).
+
+    One run, net growth rate mu_X [1/day]:
+
+    >>> from cho.parameters import PAR
+    >>> round(float(kinetic_rates(10.0, 4.0, 0.2, PAR)[2]), 5)
+    0.58197
+
+    The same run and a second one (S = 8, W = 1) in a single call; X is not
+    used by the rates, so it may stay a scalar:
+
+    >>> S, W = np.array([4.0, 8.0]), np.array([0.2, 1.0])
+    >>> np.round(kinetic_rates(10.0, S, W, PAR)[2], 5)
+    array([0.58197, 0.53605])
     """
     S = np.maximum(S, 0.0)  # keep negative values out of the kinetics
     W = np.maximum(W, 0.0)

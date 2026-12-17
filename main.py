@@ -3,20 +3,29 @@
 Usage:  python main.py
 Verification against fed-batch:  python verify.py
 """
-from cho.metrics import performance, print_performance
-from cho.parameters import OP
+from cho.metrics import WINDOW, window_kpis, window_label
+from cho.parameters import OP, PAR
 from cho.plots import plot_performance, plot_perfusion_vs_recycle
 from cho.solver import simulate
+
+
+def print_performance(name, m):
+    print(f"{name}:")
+    print(f"  Product harvested = {m['M_harvest']:.4f} g")
+    print(f"  Fresh medium      = {m['M_fresh']:.4f} L")
+    print(f"  Productivity      = {m['productivity']:.4f} g/L/day")
+    print(f"  Medium efficiency = {m['efficiency']:.4f} g/L")
+
 
 # 1. Simulate
 t_pf, y_pf = simulate("perfusion")
 t_rc, y_rc = simulate("recycle")
 
 # 2. Performance comparison
-m_pf = performance(t_pf, y_pf, OP)
-m_rc = performance(t_rc, y_rc, OP)
+m_pf = window_kpis(t_pf, y_pf, OP, PAR, *WINDOW)
+m_rc = window_kpis(t_rc, y_rc, OP, PAR, *WINDOW)
 
-print("\nPERFUSION PERFORMANCE COMPARISON")
+print(f"\nPERFUSION PERFORMANCE COMPARISON ({window_label(WINDOW)})")
 print("--------------------------------")
 print_performance("Conventional perfusion", m_pf)
 print()

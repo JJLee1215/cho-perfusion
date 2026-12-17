@@ -30,7 +30,6 @@ from .parameters import OP, PAR, Y0
 
 N_STATE = 11
 H_STEP = 2e-3          # same step as solver.simulate(N=10000) over 20 days
-CUM_NAMES = ["M_harvest", "M_fresh", "M_glucose"]
 
 
 def _rhs(z, r, eta_S, eta_W, volume, op, par):

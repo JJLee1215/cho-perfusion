@@ -12,8 +12,6 @@ only to the trapezoid error (~1e-7 relative at h = 0.002).
 
 Usage:  python check_scenarios.py      (about 10 s)
 """
-import numpy as np
-
 from cho.metrics import KPI_NAMES, window_kpis
 from cho.parameters import OP, PAR
 from cho.scenarios import simulate_scenarios
@@ -31,8 +29,6 @@ for window in WINDOWS:
     for i, (mode, r) in enumerate(CASES):
         t, y = simulate(mode)
         ref = window_kpis(t, y, OP, PAR, *window)
-        for name, col in (("M_harvest", 5), ("M_fresh", 6)):   # window edges are grid points
-            ref[name] = np.interp(window[1], t, y[:, col]) - np.interp(window[0], t, y[:, col])
 
         print(f"\n{mode} (r = {r})")
         print(f"{'quantity':>14} {'scenarios':>15} {'simulate':>15} {'rel.diff':>10}  ok")

@@ -36,8 +36,7 @@ SciPy and Matplotlib installed).
 | `convergence.py` | Is the time step small enough? RK4 error vs N against an N = 10⁶ reference | 1 min | `fig_convergence.png` |
 | `montecarlo.py` | RK4 vs a stochastic (tau-leaping) model; noise falls as 1/√(cells) | 10 s | `fig_montecarlo.png` |
 | `run_sensitivity.py` | Kinetic parameters, initial conditions and operating conditions ±10 % | 15 s | `fig_tornado.png`, `fig_ic_sensitivity.png`, `fig_sensitivity_map.png`, `fig_operating_sensitivity.png` |
-| `run_cases.py` | Four recycle cases vs conventional perfusion | 4 s | `fig_cases.png` |
-| `recovery.py` | Glucose recovery η_S and lactate removal η_W, one at a time | 5 s | `fig_recovery.png` |
+| `run_cases.py` | Recycle operating study: four named cases vs conventional perfusion, then η_S and η_W swept from 0 to 100 % | 8 s | `fig_cases.png`, `fig_recovery.png` |
 | `run_recycle_limit.py` | Largest recycle ratio r within a tolerated product loss, with optional economics | 20 s | `fig_recycle_limit.png`, `cho_results/*.csv` |
 | `check_scenarios.py` | Regression check: the vectorized scenarios must match `solver.simulate()` | 10 s | console |
 | `check_lactate.py` | Structural check of the lactate kinetics: bounds on q_W vs a scan and a run | 4 s | console |

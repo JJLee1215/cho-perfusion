@@ -6,8 +6,10 @@ below for the late window the earlier runs used.
 Usage:  python run_sensitivity.py      (about 15 s)
 """
 from cho.metrics import KPI_NAMES, WINDOW, window_label
-from cho.plots import plot_ic_sensitivity, plot_sensitivity_map, plot_tornado
-from cho.sensitivity import initial_condition_sensitivity, parameter_sensitivity
+from cho.plots import (OP_LABELS, plot_ic_sensitivity, plot_sensitivity_map,
+                       plot_tornado)
+from cho.sensitivity import (initial_condition_sensitivity,
+                             operating_sensitivity, parameter_sensitivity)
 
 MODE = "recycle"
 
@@ -39,12 +41,7 @@ plot_ic_sensitivity(ic, "fig_ic_sensitivity.png", window=WINDOW)
 plot_sensitivity_map(sens, KPI_NAMES, "fig_sensitivity_map.png")
 print("\nSaved: fig_tornado.png, fig_ic_sensitivity.png, fig_sensitivity_map.png")
 
-
-
 # 4. Operating conditions +/- 10%
-from cho.plots import OP_LABELS                        # noqa: E402
-from cho.sensitivity import operating_sensitivity      # noqa: E402
-
 _, op_sens = operating_sensitivity(MODE, window=WINDOW)
 print(f"\n=== Operating-condition sensitivity ({window_label(WINDOW)}) ===")
 print(f"{'condition':>17} {'prod +10%':>10} {'prod -10%':>10} {'eff +10%':>9} {'eff -10%':>9}")

@@ -1,7 +1,10 @@
-"""Classical fourth-order Runge-Kutta and a simulate() wrapper."""
+"""
+Classical fourth-order Runge-Kutta and a simulate() wrapper.
+"""
+
 import numpy as np
-from scipy.integrate import solve_ivp 
-from .model import perfusion_recycle_odes, fedbatch_odes 
+from scipy.integrate import solve_ivp
+from .model import perfusion_recycle_odes, fedbatch_odes
 from .parameters import OP, PAR, Y0
 
 

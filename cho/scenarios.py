@@ -1,5 +1,17 @@
 """Many constant-volume scenarios in one vectorized RK4 integration.
 
+    INPUT                           OUTPUT
+    PAR, OP, Y0      (parameters.py)      z     final state per run (runs, 11)
+    rates per cell   (kinetics.py)   -->  kpi   KPI arrays over the window
+    r, eta_S, eta_W, volume, window       hist  X/S/W/P trajectories (optional)
+                     (the caller)
+
+    callers:  recycle_limit.py   -> sweeps r and finds the largest feasible one
+              check_scenarios.py -> checks these results against solver.simulate()
+
+Everything is passed in and returned as arrays; nothing is read from or
+written to disk here.
+
 solver.simulate() runs one scenario at a time, which is what the model
 studies need but too slow for a sweep over hundreds of recycle ratios
 (about 1.8 s per run, so a 950-point sweep would take half an hour). Here

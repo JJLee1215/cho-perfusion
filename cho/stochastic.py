@@ -20,14 +20,14 @@ import numpy as np
 from .kinetics import kinetic_rates
 from .parameters import OP, PAR, Y0
 
-_kin = np.vectorize(kinetic_rates, excluded=["par"])   # evaluate many runs at once
+# kinetic_rates() takes arrays, so all runs are evaluated in one call.
 
 
 def monte_carlo(mode="perfusion", omega=25, n_runs=200, dt=0.002, T_final=20,
                 op=OP, par=PAR, y0=Y0, seed=42):
     """Return t and Xs (time x runs): X trajectories of n_runs stochastic runs."""
     rng = np.random.default_rng(seed)
-    n_steps = int(round(T_final / dt))
+    n_steps = int(round(T_final / dt)) 
     t = np.arange(n_steps + 1) * dt
 
     n = np.full(n_runs, int(round(y0[0] * omega)))         # cell count per run
@@ -39,7 +39,7 @@ def monte_carlo(mode="perfusion", omega=25, n_runs=200, dt=0.002, T_final=20,
     Xs = np.empty((n_steps + 1, n_runs)); Xs[0] = n / omega
     for k in range(n_steps):
         X = n / omega
-        mu_g, mu_d, mu_X, q_S, q_W, q_P = _kin(X, S, W, par=par)
+        mu_g, mu_d, mu_X, q_S, q_W, q_P = kinetic_rates(X, S, W, par)
 
         # same flow rules as flows.py
         B = np.where(X >= op["X_set"], np.minimum(np.maximum(mu_X, 0) * V, Q), 0.0)

@@ -5,6 +5,8 @@ import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+from .metrics import WINDOW, window_label  # noqa: E402
+
 BIO_STATES = [("Viable cells X", "10^9 cells/L"), ("Glucose S", "g/L"),
               ("Lactate W", "g/L"), ("mAb P", "g/L")]
 
@@ -186,7 +188,7 @@ KPI_LABELS = {"productivity": "Productivity", "efficiency": "Medium eff.",
               "W_avg": "avg W", "P_avg": "avg P"}
 
 
-def plot_tornado(sens, path, kpi="productivity", top=8, frac=0.10):
+def plot_tornado(sens, path, kpi="productivity", top=8, frac=0.10, window=WINDOW):
     """Top parameters by |normalized sensitivity| of one KPI; bars = % change at +/- frac."""
     keys = sorted(sens, key=lambda k: abs(sens[k]["S"][kpi]), reverse=True)[:top][::-1]
     y = np.arange(len(keys))
@@ -197,13 +199,13 @@ def plot_tornado(sens, path, kpi="productivity", top=8, frac=0.10):
     ax.barh(y, minus, color="C1", label=f"-{frac:.0%}")
     ax.axvline(0, color="k", lw=0.8)
     ax.set_yticks(y, [PAR_LABELS.get(k, k) for k in keys])
-    ax.set(xlabel=f"Change in late-window {KPI_LABELS[kpi].lower()} (%)",
+    ax.set(xlabel=f"Change in {KPI_LABELS[kpi].lower()} ({window_label(window)}) (%)",
            title=f"Top {top} kinetic parameters (perfusion with recycle)")
     ax.grid(axis="x", alpha=0.4); ax.legend(loc="lower right")
     fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)
 
 
-def plot_ic_sensitivity(ic, path, kpi="productivity"):
+def plot_ic_sensitivity(ic, path, kpi="productivity", window=WINDOW):
     names = list(ic)
     y = np.arange(len(names))
     plus = [ic[n]["plus"][kpi] for n in names]
@@ -213,7 +215,7 @@ def plot_ic_sensitivity(ic, path, kpi="productivity"):
     ax.barh(y - 0.2, minus, 0.4, color="C1", label="-10%")
     ax.axvline(0, color="k", lw=0.8)
     ax.set_yticks(y, [f"${n[0]}_0$" for n in names])
-    ax.set(xlabel=f"Change in late-window {KPI_LABELS[kpi].lower()} (%)",
+    ax.set(xlabel=f"Change in {KPI_LABELS[kpi].lower()} ({window_label(window)}) (%)",
            title="Initial-condition sensitivity")
     ax.grid(axis="x", alpha=0.4); ax.legend(loc="lower right")
     fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)
@@ -266,7 +268,7 @@ OP_LABELS = {"X_set": r"$X_{set}$", "VVD": "VVD", "S_feed": r"$S_f$",
              "recycle_fraction": "r (recycle ratio)"}
 
 
-def plot_operating_tornado(sens, path, kpi="productivity", frac=0.10):
+def plot_operating_tornado(sens, path, kpi="productivity", frac=0.10, window=WINDOW):
     """Operating-condition sensitivity, same style as plot_tornado."""
     keys = sorted(sens, key=lambda k: abs(sens[k]["S"][kpi]))
     y = np.arange(len(keys))
@@ -275,13 +277,13 @@ def plot_operating_tornado(sens, path, kpi="productivity", frac=0.10):
     ax.barh(y, [sens[k]["minus"][kpi] for k in keys], color="C1", label=f"-{frac:.0%}")
     ax.axvline(0, color="k", lw=0.8)
     ax.set_yticks(y, [OP_LABELS.get(k, k) for k in keys])
-    ax.set(xlabel=f"Change in late-window {KPI_LABELS[kpi].lower()} (%)",
+    ax.set(xlabel=f"Change in {KPI_LABELS[kpi].lower()} ({window_label(window)}) (%)",
            title="Operating-condition sensitivity (perfusion with recycle)")
     ax.grid(axis="x", alpha=0.4); ax.legend(loc="lower right")
     fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)
 
 
-def plot_case_comparison(conv, cases, path):
+def plot_case_comparison(conv, cases, path, window=WINDOW):
     """Productivity and medium efficiency of each case vs conventional perfusion."""
     names = ["Conventional"] + list(cases)
     prod = [conv["productivity"]] + [cases[n][0]["productivity"] for n in cases]
@@ -293,6 +295,37 @@ def plot_case_comparison(conv, cases, path):
         for b, n in zip(bars[1:], cases):
             ax.text(b.get_x() + b.get_width() / 2, b.get_height(),
                     f"{cases[n][1][key]:+.1f}%", ha="center", va="bottom", fontsize=10)
-        ax.set(ylabel=ylabel, title=f"Late-window {KPI_LABELS[key].lower()} (vs conventional)")
+        ax.set(ylabel=ylabel,
+               title=f"{KPI_LABELS[key]} ({window_label(window)}) vs conventional")
         ax.tick_params(axis="x", rotation=15); ax.grid(axis="y", alpha=0.4)
+    fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)
+
+def plot_recycle_boundary(columns, rows, summary, path):
+    """Left: product lost vs recycle ratio, with the tolerated-loss line.
+    Right: the trade-off, medium saved against mAb lost."""
+    table = np.array(rows, dtype=float)
+    col = {name: table[:, i] for i, name in enumerate(columns)}
+    r, loss, saved, lost = col["r"], col["loss_pct"], col["saved_L"], col["lost_g"]
+    limit, limit_pct = summary["limit_r"], 100 * summary["loss_limit"]
+
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 5))
+    a1.plot(100 * r, loss, color="C0", lw=2)
+    a1.axhline(limit_pct, color="C1", ls="--", label=f"{limit_pct:g}% limit")
+    if np.isfinite(limit):
+        a1.axvline(100 * limit, color="C3", lw=1.2)
+        a1.plot([100 * limit], [summary["limit_loss_pct"]], "*", color="C3", ms=14,
+                label=f"largest r = {limit:.3f}")
+    a1.set(xlabel="Recycle ratio r (%)", ylabel="Product lost vs conventional (%)",
+           title=f"How far r can go ({window_label(summary['window'])})")
+    a1.grid(alpha=0.4); a1.legend(loc="upper left")
+
+    a2.plot(lost, saved, color="C0", lw=2)
+    if np.isfinite(limit):
+        a2.plot([summary["limit_lost_g"]], [summary["limit_saved_L"]], "*",
+                color="C3", ms=14, label=f"r = {limit:.3f}")
+        a2.legend(loc="upper left")
+    a2.set(xlabel="mAb lost (g)", ylabel="Fresh medium saved (L)",
+           title="Trade-off: medium saved per gram of mAb given up")
+    a2.grid(alpha=0.4)
+
     fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)

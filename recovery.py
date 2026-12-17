@@ -3,6 +3,7 @@ Base case: recycle r = 0.5, eta_S = 100 %, eta_W = 0 %.
 
 Usage:  python recovery.py      (about 5 s)
 """
+from cho.metrics import WINDOW, window_label
 from cho.plots import plot_efficiency_sweep
 from cho.sensitivity import efficiency_sweep
 
@@ -10,8 +11,8 @@ ETA_S = [1.0, 0.75, 0.5, 0.25, 0.0]   # eta_W stays 0
 ETA_W = [0.0, 0.25, 0.5, 0.75, 1.0]   # eta_S stays 1
 
 for key, values in [("eta_S", ETA_S), ("eta_W", ETA_W)]:
-    base, rows = efficiency_sweep(key, values)
-    print(f"\n=== {key} sweep (late window day 16-20) ===")
+    base, rows = efficiency_sweep(key, values, window=WINDOW)
+    print(f"\n=== {key} sweep ({window_label(WINDOW)}) ===")
     print(f"{key:>6} {'productivity':>13} {'d prod.':>9} {'d eff.':>9}")
     for v, k, d in rows:
         print(f"{v:6.0%} {k['productivity']:13.6f} {d['productivity']:+8.3f}% {d['efficiency']:+8.3f}%")

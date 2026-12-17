@@ -1,10 +1,15 @@
 """Specific rates per cell: growth, death, consumption, production."""
+import numpy as np
 
 
 def kinetic_rates(X, S, W, par):
-    """Return mu_g, mu_d, mu_X, q_S, q_W, q_P at the current state."""
-    S = max(S, 0.0)  # keep negative values out of the kinetics
-    W = max(W, 0.0)
+    """Return mu_g, mu_d, mu_X, q_S, q_W, q_P at the current state.
+
+    S and W may be scalars or arrays of the same shape (one entry per run),
+    which lets many scenarios share one call (see scenarios.py, stochastic.py).
+    """
+    S = np.maximum(S, 0.0)  # keep negative values out of the kinetics
+    W = np.maximum(W, 0.0)
 
     # Growth on glucose (inhibited by lactate) and on lactate (inhibited by glucose)
     mu_XS = par["mu_max_S"] * S / (par["K_S"] + S) * par["K_I_W"] / (par["K_I_W"] + W)

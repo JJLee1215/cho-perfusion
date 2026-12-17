@@ -25,19 +25,30 @@ def print_performance(name, m):
 
 
 # ------------------------------------------------------------
-# Late-window KPIs (days t1..t2, after the start-up transient)
+# KPIs over a time window (days t1..t2)
 # ------------------------------------------------------------
 KPI_NAMES = ["productivity", "efficiency", "glucose_yield", "X_avg", "S_avg", "W_avg", "P_avg"]
 
+# Default window: the whole run, which is what perfusion_study.py reports.
+# Pass t1/t2 (or window=...) to use a late window such as (16, 20) instead.
+WINDOW = (0.0, 20.0)
 
-def late_window_kpis(t, y, op, par, t1=16, t2=20):
-    """KPIs over the late window t1..t2.
+
+def window_label(window=WINDOW):
+    """'day 0-20' - for print-outs and figure labels."""
+    t1, t2 = window
+    return f"day {t1:g}-{t2:g}"
+
+
+def window_kpis(t, y, op, par, t1=WINDOW[0], t2=WINDOW[1]):
+    """KPIs over the window t1..t2 (default: the whole run).
 
     productivity  [g/L/day]  harvested P / (V0 * window length)
     efficiency    [g/L]      harvested P / fresh medium used
     glucose_yield [g/g]      harvested P / glucose consumed by cells
     X/S/W/P_avg              time averages over the window
-    Harvest and fresh medium come from the cumulative states (columns 5, 6).
+    Harvest and fresh medium come from the cumulative states (columns 5, 6),
+    so t1 = 0 reproduces performance() above.
     """
     i1, i2 = np.searchsorted(t, t1), np.searchsorted(t, t2)
     w = slice(i1, i2 + 1)
@@ -54,4 +65,13 @@ def late_window_kpis(t, y, op, par, t1=16, t2=20):
         "efficiency": dM_h / dM_f if dM_f > 0 else np.nan,
         "glucose_yield": dM_h / glc if glc > 0 else np.nan,
         "X_avg": avg(0), "S_avg": avg(1), "W_avg": avg(2), "P_avg": avg(3),
-    }    
+    }
+
+
+def late_window_kpis(t, y, op, par, t1=16, t2=20):
+    """KPIs over the late window only (days 16-20 by default).
+
+    Kept because the earlier sensitivity runs used this window; the default
+    everywhere else is now the whole run (see WINDOW).
+    """
+    return window_kpis(t, y, op, par, t1, t2)

@@ -12,3 +12,7 @@ __pycache__/
 # Generated result folders
 perfusion_results/
 cho_results/
+
+# Copies of the figures made before the KPI window changed to day 0-20.
+# The originals are in git history (first commit), so they are not tracked twice.
+figures_day16-20_backup/

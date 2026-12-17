@@ -11,10 +11,11 @@ BIO_STATES = [("Viable cells X", "10^9 cells/L"), ("Glucose S", "g/L"),
               ("Lactate W", "g/L"), ("mAb P", "g/L")]
 
 
-def _style(ax, title, ylabel):
-    ax.set(title=title, xlabel="Time (days)", ylabel=ylabel)
-    ax.grid(True)
-    ax.legend()
+def _save(fig, path, dpi=200):
+    """Every figure ends the same way."""
+    fig.tight_layout()
+    fig.savefig(path, dpi=dpi)
+    plt.close(fig)
 
 
 def plot_perfusion_vs_recycle(t_pf, y_pf, t_rc, y_rc, X_set, path):
@@ -24,26 +25,10 @@ def plot_perfusion_vs_recycle(t_pf, y_pf, t_rc, y_rc, X_set, path):
         ax.plot(t_rc, y_rc[:, i], "--", label="Perfusion + recycle")
         if i == 0:
             ax.axhline(X_set, linestyle=":", label="VCD setpoint")
-        _style(ax, title, unit)
+        ax.set(title=title, xlabel="Time (days)", ylabel=unit)
+        ax.grid(True); ax.legend()
     fig.suptitle("Conventional Perfusion vs Medium Recycling", fontsize=15)
-    fig.tight_layout()
-    fig.savefig(path, dpi=200)
-    plt.close(fig)
-
-
-def plot_performance(m_pf, m_rc, path):
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-    labels = ["Conventional", "Recycle"]
-    for ax, key, title, ylabel in [
-        (axes[0], "productivity", "Average volumetric productivity", "g mAb/L reactor/day"),
-        (axes[1], "efficiency", "Fresh-medium efficiency", "g mAb/L fresh medium"),
-    ]:
-        ax.bar(labels, [m_pf[key], m_rc[key]])
-        ax.set(title=title, ylabel=ylabel)
-        ax.grid(axis="y")
-    fig.tight_layout()
-    fig.savefig(path, dpi=200)
-    plt.close(fig)
+    _save(fig, path)
 
 
 def plot_fedbatch_check(t, y_model, y_ref, result, path):
@@ -61,9 +46,7 @@ def plot_fedbatch_check(t, y_model, y_ref, result, path):
     axes[1, 2].axis("off")
     axes[1, 2].text(0.05, 0.5, "B = H = R = 0\nF_f = F_feed_fb", fontsize=13)
     fig.suptitle("Verification: perfusion model vs independent fed-batch model", fontsize=15)
-    fig.tight_layout()
-    fig.savefig(path, dpi=200)
-    plt.close(fig)
+    _save(fig, path)
 
 
 def plot_convergence(results, h_code, tolerances, path, curves=None, n_ref=1_000_000,
@@ -119,9 +102,7 @@ def plot_convergence(results, h_code, tolerances, path, curves=None, n_ref=1_000
     ax.legend(title="Variable", loc="lower left")
 
     fig.suptitle("Perfusion (R = 0): how many numerical points?", fontsize=14)
-    fig.tight_layout()
-    fig.savefig(path, dpi=200)
-    plt.close(fig)
+    _save(fig, path)
 
 
 
@@ -148,9 +129,7 @@ def plot_mc_vs_rk4(t_rk, X_rk, t_mc, Xs, n_cells, cvs, slope, n_real, path, n_sh
            title="Random noise vanishes as cell number grows")
     a2.grid(True, which="major"); a2.legend(loc="lower left")
 
-    fig.tight_layout()
-    fig.savefig(path, dpi=200)
-    plt.close(fig)
+    _save(fig, path)
 
 
 
@@ -165,26 +144,33 @@ PAR_LABELS = {
     "K_d_W": r"$K_{d,W}$", "K_d_S": r"$K_{d,S}$", "Y_X_S": r"$Y_{X/S}$", "Y_X_W": r"$Y_{X/W}$",
     "m_S": r"$m_S$", "Y_P_XA": r"$Y_{P,XA}$", "Y_P_XB": r"$Y_{P,XB}$", "Y_W_S": r"$Y_{W/S}$",
 }
+OP_LABELS = {"X_set": r"$X_{set}$", "VVD": "VVD", "S_feed": r"$S_f$",
+             "recycle_fraction": "r (recycle ratio)"}
 KPI_LABELS = {"productivity": "Productivity", "efficiency": "Medium eff.",
               "glucose_yield": "Glucose yield", "X_avg": "avg X", "S_avg": "avg S",
               "W_avg": "avg W", "P_avg": "avg P"}
 
 
-def plot_tornado(sens, path, kpi="productivity", top=8, frac=0.10, window=WINDOW):
-    """Top parameters by |normalized sensitivity| of one KPI; bars = % change at +/- frac."""
-    keys = sorted(sens, key=lambda k: abs(sens[k]["S"][kpi]), reverse=True)[:top][::-1]
+def plot_tornado(sens, path, title, labels=PAR_LABELS, kpi="productivity",
+                 top=None, frac=0.10, window=WINDOW, figsize=(8, 5)):
+    """Bars = % change of one KPI at +/- frac, sorted by |normalized sensitivity|.
+
+    Used for both kinetic parameters (labels=PAR_LABELS, top=8) and operating
+    conditions (labels=OP_LABELS, all of them).
+    """
+    keys = sorted(sens, key=lambda k: abs(sens[k]["S"][kpi]))
+    if top is not None:
+        keys = keys[-top:]
     y = np.arange(len(keys))
-    plus = [sens[k]["plus"][kpi] for k in keys]
-    minus = [sens[k]["minus"][kpi] for k in keys]
-    fig, ax = plt.subplots(figsize=(8, 5))
-    ax.barh(y, plus, color="C0", label=f"+{frac:.0%}")
-    ax.barh(y, minus, color="C1", label=f"-{frac:.0%}")
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.barh(y, [sens[k]["plus"][kpi] for k in keys], color="C0", label=f"+{frac:.0%}")
+    ax.barh(y, [sens[k]["minus"][kpi] for k in keys], color="C1", label=f"-{frac:.0%}")
     ax.axvline(0, color="k", lw=0.8)
-    ax.set_yticks(y, [PAR_LABELS.get(k, k) for k in keys])
+    ax.set_yticks(y, [labels.get(k, k) for k in keys])
     ax.set(xlabel=f"Change in {KPI_LABELS[kpi].lower()} ({window_label(window)}) (%)",
-           title=f"Top {top} kinetic parameters (perfusion with recycle)")
+           title=title)
     ax.grid(axis="x", alpha=0.4); ax.legend(loc="lower right")
-    fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)
+    _save(fig, path)
 
 
 def plot_ic_sensitivity(ic, path, kpi="productivity", window=WINDOW):
@@ -200,7 +186,7 @@ def plot_ic_sensitivity(ic, path, kpi="productivity", window=WINDOW):
     ax.set(xlabel=f"Change in {KPI_LABELS[kpi].lower()} ({window_label(window)}) (%)",
            title="Initial-condition sensitivity")
     ax.grid(axis="x", alpha=0.4); ax.legend(loc="lower right")
-    fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)
+    _save(fig, path)
 
 
 def plot_sensitivity_map(sens, kpis, path, unreliable=()):
@@ -230,7 +216,7 @@ def plot_sensitivity_map(sens, kpis, path, unreliable=()):
     note = (" (" + ", ".join(KPI_LABELS[n] for n in unreliable) + " n/a: baseline ≈ 0)"
             if unreliable else "")
     ax.set_title("Normalized sensitivity" + note)
-    fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)
+    _save(fig, path)
 
 
 def plot_efficiency_sweep(rows_S, rows_W, path):
@@ -246,46 +232,33 @@ def plot_efficiency_sweep(rows_S, rows_W, path):
         ax.grid(alpha=0.4)
     axes[0].set_ylabel("Change vs base case (%)")
     axes[0].legend()
-    fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)
+    _save(fig, path)
 
 
-
-
-OP_LABELS = {"X_set": r"$X_{set}$", "VVD": "VVD", "S_feed": r"$S_f$",
-             "recycle_fraction": "r (recycle ratio)"}
-
-
-def plot_operating_tornado(sens, path, kpi="productivity", frac=0.10, window=WINDOW):
-    """Operating-condition sensitivity, same style as plot_tornado."""
-    keys = sorted(sens, key=lambda k: abs(sens[k]["S"][kpi]))
-    y = np.arange(len(keys))
-    fig, ax = plt.subplots(figsize=(8, 3.5))
-    ax.barh(y, [sens[k]["plus"][kpi] for k in keys], color="C0", label=f"+{frac:.0%}")
-    ax.barh(y, [sens[k]["minus"][kpi] for k in keys], color="C1", label=f"-{frac:.0%}")
-    ax.axvline(0, color="k", lw=0.8)
-    ax.set_yticks(y, [OP_LABELS.get(k, k) for k in keys])
-    ax.set(xlabel=f"Change in {KPI_LABELS[kpi].lower()} ({window_label(window)}) (%)",
-           title="Operating-condition sensitivity (perfusion with recycle)")
-    ax.grid(axis="x", alpha=0.4); ax.legend(loc="lower right")
-    fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)
 
 
 def plot_case_comparison(conv, cases, path, window=WINDOW):
-    """Productivity and medium efficiency of each case vs conventional perfusion."""
+    """Productivity and medium efficiency of each case vs conventional perfusion.
+
+    conv:  KPI dict of the conventional-perfusion reference.
+    cases: {name: KPI dict}. The % label over each bar is computed here, so a
+           single case (main.py) and a whole set of cases (run_cases.py) both
+           use this one figure.
+    """
     names = ["Conventional"] + list(cases)
-    prod = [conv["productivity"]] + [cases[n][0]["productivity"] for n in cases]
-    eff = [conv["efficiency"]] + [cases[n][0]["efficiency"] for n in cases]
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4.5))
-    for ax, vals, key, ylabel in [(axes[0], prod, "productivity", "g mAb / L reactor / day"),
-                                  (axes[1], eff, "efficiency", "g mAb / L fresh medium")]:
+    fig, axes = plt.subplots(1, 2, figsize=(9 + len(cases), 4.5))
+    for ax, key, ylabel in [(axes[0], "productivity", "g mAb / L reactor / day"),
+                            (axes[1], "efficiency", "g mAb / L fresh medium")]:
+        vals = [conv[key]] + [cases[n][key] for n in cases]
         bars = ax.bar(names, vals, color=["0.6"] + [f"C{i}" for i in range(len(cases))])
         for b, n in zip(bars[1:], cases):
+            pct = 100 * (cases[n][key] - conv[key]) / conv[key]
             ax.text(b.get_x() + b.get_width() / 2, b.get_height(),
-                    f"{cases[n][1][key]:+.1f}%", ha="center", va="bottom", fontsize=10)
+                    f"{pct:+.1f}%", ha="center", va="bottom", fontsize=10)
         ax.set(ylabel=ylabel,
                title=f"{KPI_LABELS[key]} ({window_label(window)}) vs conventional")
         ax.tick_params(axis="x", rotation=15); ax.grid(axis="y", alpha=0.4)
-    fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)
+    _save(fig, path)
 
 def plot_recycle_boundary(columns, rows, summary, path):
     """Left: product lost vs recycle ratio, with the tolerated-loss line.
@@ -315,4 +288,4 @@ def plot_recycle_boundary(columns, rows, summary, path):
            title="Trade-off: medium saved per gram of mAb given up")
     a2.grid(alpha=0.4)
 
-    fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)
+    _save(fig, path)

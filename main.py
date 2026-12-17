@@ -5,7 +5,7 @@ Verification against fed-batch:  python verify.py
 """
 from cho.metrics import WINDOW, window_kpis, window_label
 from cho.parameters import OP, PAR
-from cho.plots import plot_performance, plot_perfusion_vs_recycle
+from cho.plots import plot_case_comparison, plot_perfusion_vs_recycle
 from cho.solver import simulate
 
 
@@ -35,4 +35,5 @@ print(f"\nImprovement in medium efficiency = {improvement:.2f}%")
 
 # 3. Figures
 plot_perfusion_vs_recycle(t_pf, y_pf, t_rc, y_rc, OP["X_set"], "fig2_perfusion_vs_recycle.png")
-plot_performance(m_pf, m_rc, "fig3_performance.png")
+plot_case_comparison(m_pf, {"Perfusion\n+ recycle": m_rc}, "fig3_performance.png",
+                     window=WINDOW)

@@ -23,5 +23,6 @@ for name, (k, d) in res.items():
     print(f"{name:>30} {k['productivity']:7.4f} ({d['productivity']:+5.1f}%) "
           f"{k['efficiency']:.4f} ({d['efficiency']:+5.1f}%)")
 
-plot_case_comparison(conv, res, "fig_cases.png", window=WINDOW)
+plot_case_comparison(conv, {name: k for name, (k, _) in res.items()},
+                     "fig_cases.png", window=WINDOW)
 print("\nSaved: fig_cases.png")

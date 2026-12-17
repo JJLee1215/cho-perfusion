@@ -1,4 +1,7 @@
-"""Model inputs: kinetic parameters, operating conditions, initial state."""
+"""
+Model inputs: kinetic parameters, operating conditions, initial state.
+"""
+
 import numpy as np
 
 # Kinetic parameters
@@ -31,27 +34,33 @@ PAR = {
 }
 
 # Operating conditions
+#
+# Where VVD comes from: at a cell-specific perfusion rate of 50 pL/cell/day,
+# holding X_set = 40e9 cells/L in 1 L needs 50e-12 * 40e9 * 1 = 2.0 L/day,
+# which is VVD * V0. The design also assumed a bleed around 0.20 /day; the
+# model settles at 0.37 /day instead, because the bleed follows the net
+# growth rate (see flows.py). Neither number is an input to the equations.
 OP = {
-    "V0": 1.0,               # initial working volume [L]
+    "V0": 1.0,               # nominal working volume [L]: sets Q and scales productivity
     "VVD": 2.0,              # total liquid throughput [1/day]  -> Q = VVD * V0
-    "CSPR": 50e-12,          # [L/cell/day]  (not used in calculations)
     "X_set": 40.0,           # target VCD [10^9 cells/L], bleed starts here
-    "mu_bleed_ref": 0.20,    # [1/day]       (not used in calculations)
     "S_feed": 20.0,          # glucose in fresh medium S_f [g/L]
-    "eta_S": 1.0,            # glucose recovered in recycle   (previously 0.80)
-    "eta_W": 0.0,            # lactate removed in recycle     (previously 0.90)
+    "eta_S": 1.0,            # glucose recovered in recycle (run_cases.py also tries 0.80)
+    "eta_W": 0.0,            # lactate removed in recycle   (run_cases.py also tries 0.90)
     "recycle_fraction": 0.50,  # r: R = r * H
     "F_feed_fb": 0.1,        # fed-batch feed rate [L/day] (V: 1 -> 3 L in 20 days)
 }
 
 # Initial state. Order: [X, S, W, P, V, M_harvest, M_fresh]
-STATE_NAMES = ["X", "S", "W", "P", "V", "M_harvest", "M_fresh"]
 Y0 = np.array([
-    10.0,  # X  viable cells [10^9 cells/L]
-    4.0,   # S  glucose [g/L]
-    0.2,   # W  lactate [g/L]
-    0.0,   # P  mAb [g/L]
-    1.0,   # V  volume [L]
-    0.0,   # cumulative harvested mAb [g]
-    0.0,   # cumulative fresh medium [L]
+    10.0,       # X  viable cells [10^9 cells/L]
+    4.0,        # S  glucose [g/L]
+    0.2,        # W  lactate [g/L]
+    0.0,        # P  mAb [g/L]
+    OP["V0"],   # V  liquid volume [L]; constant in perfusion, grows in fed-batch
+    0.0,        # cumulative harvested mAb [g]
+    0.0,        # cumulative fresh medium [L]
 ])
+# V starts at the nominal volume, so OP["V0"] is the one place to change it.
+# Overriding op["V0"] at run time does not reach this array: pass a matching
+# y0 as well (sensitivity.initial_condition_sensitivity does).

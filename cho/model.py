@@ -1,4 +1,12 @@
-"""Mass balances: d/dt of [X, S, W, P, V, M_harvest, M_fresh]."""
+"""Mass balances: d/dt of [X, S, W, P, V, M_harvest, M_fresh].
+
+    kinetics.py (rates per cell) --,
+                                    >-- model.py (dy/dt) --> solver.py (RK4)
+    flows.py    (stream rates) ----'
+
+This module only assembles the balances: the rates come from kinetics.py and
+the streams from flows.py, and solver.py integrates what is returned here.
+"""
 
 import numpy as np
 from .flows import flow_rates

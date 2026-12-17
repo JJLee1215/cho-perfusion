@@ -1,16 +1,19 @@
 """Flow rates for each operating mode."""
 from .kinetics import kinetic_rates
 
-MODES = ("fedbatch", "perfusion_limit", "perfusion", "recycle")
+MODES = ("fedbatch", "perfusion", "recycle")
 
 
 def flow_rates(y, mode, op, par):
     """Return F_fresh, F_out (= Q), B, H, R  [L/day]."""
     X, S, W, P, V = y[:5]
 
-    if mode in ("fedbatch", "perfusion_limit"):
+    if mode not in MODES:
+        raise ValueError(f"Unknown mode {mode!r}; choose one of {MODES}.")
+
+    if mode == "fedbatch":
         # No outflow: B = H = R = 0, feed only -> volume grows
-        F_fresh = op["F_feed_fb"] 
+        F_fresh = op["F_feed_fb"]
         return F_fresh, 0.0, 0.0, 0.0, 0.0
 
     F_out = op["VVD"] * op["V0"]                   # Q

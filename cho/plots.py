@@ -17,24 +17,6 @@ def _style(ax, title, ylabel):
     ax.legend()
 
 
-def plot_fedbatch_limit(t_fb, y_fb, t_lim, y_lim, max_diff, path):
-    fig, axes = plt.subplots(2, 3, figsize=(15, 8))
-    axes = axes.flatten()
-    for i, (title, unit) in enumerate(BIO_STATES + [("Reactor volume", "Volume (L)")]):
-        axes[i].plot(t_fb, y_fb[:, i], lw=2, label="Fed-batch")
-        axes[i].plot(t_lim, y_lim[:, i], "--", lw=2, label="Perfusion limit")
-        _style(axes[i], title, unit)
-
-    axes[5].axis("off")
-    axes[5].text(0.05, 0.70, "Fed-batch limiting-case verification", fontsize=12, weight="bold")
-    axes[5].text(0.05, 0.50, f"Maximum absolute difference:\n{max_diff:.3e}", fontsize=12)
-    axes[5].text(0.05, 0.25, "Harvest = 0\nBleed = 0\nRecycle = 0", fontsize=11)
-    fig.suptitle("Validation of the Fed-Batch Limiting Case", fontsize=15)
-    fig.tight_layout()
-    fig.savefig(path, dpi=200)
-    plt.close(fig)
-
-
 def plot_perfusion_vs_recycle(t_pf, y_pf, t_rc, y_rc, X_set, path):
     fig, axes = plt.subplots(2, 2, figsize=(13, 9))
     for ax, i, (title, unit) in zip(axes.flat, range(4), BIO_STATES):
@@ -221,9 +203,12 @@ def plot_ic_sensitivity(ic, path, kpi="productivity", window=WINDOW):
     fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)
 
 
-def plot_sensitivity_map(sens, kpis, path, unreliable=("W_avg",)):
+def plot_sensitivity_map(sens, kpis, path, unreliable=()):
     """Heat map of normalized sensitivity S (parameters x KPIs).
-    Columns in `unreliable` (baseline ~ 0) are greyed out."""
+
+    Columns named in `unreliable` are greyed out: S divides by the baseline
+    KPI, so a baseline near zero makes the column meaningless. Nothing is
+    greyed out by default."""
     keys = list(sens)
     M = np.array([[sens[k]["S"][n] for n in kpis] for k in keys], dtype=float)
     show = M.copy()
@@ -242,7 +227,9 @@ def plot_sensitivity_map(sens, kpis, path, unreliable=("W_avg",)):
     ax.set_xticks(range(len(kpis)), [KPI_LABELS[n] for n in kpis], rotation=30, ha="right")
     ax.set_yticks(range(len(keys)), [PAR_LABELS.get(k, k) for k in keys])
     fig.colorbar(im, ax=ax, label="Normalized sensitivity S")
-    ax.set_title("Normalized sensitivity (W column n/a: baseline W ≈ 0)")
+    note = (" (" + ", ".join(KPI_LABELS[n] for n in unreliable) + " n/a: baseline ≈ 0)"
+            if unreliable else "")
+    ax.set_title("Normalized sensitivity" + note)
     fig.tight_layout(); fig.savefig(path, dpi=200); plt.close(fig)
 
 

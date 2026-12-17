@@ -40,7 +40,7 @@ SciPy and Matplotlib installed).
 | `recovery.py` | Glucose recovery η_S and lactate removal η_W, one at a time | 5 s | `fig_recovery.png` |
 | `run_recycle_limit.py` | Largest recycle ratio r within a tolerated product loss, with optional economics | 20 s | `fig_recycle_limit.png`, `cho_results/*.csv` |
 | `check_scenarios.py` | Regression check: the vectorized scenarios must match `solver.simulate()` | 10 s | console |
-| `check_lactate.py` | Structural check of the lactate kinetics | 1 s | console |
+| `check_lactate.py` | Structural check of the lactate kinetics: bounds on q_W vs a scan and a run | 4 s | console |
 
 `run_recycle_limit.py` takes options:
 ```bash

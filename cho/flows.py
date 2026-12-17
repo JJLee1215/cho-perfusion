@@ -1,5 +1,5 @@
 """
-Calculation of flow rate for current stuate
+Calculation of flow rate for current state
 """
 
 from .kinetics import kinetic_rates

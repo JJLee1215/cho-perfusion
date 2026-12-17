@@ -51,5 +51,5 @@ for key, values in [("eta_S", ETA_S), ("eta_W", ETA_W)]:
 
 plot_efficiency_sweep(sweeps["eta_S"], sweeps["eta_W"], "fig_recovery.png")
 print("\nNote: changes below ~0.03 % are within the RK4 error at h = 0.002 day "
-      "(convergence.py).")
+      "(run_rk4_step_eval.py).")
 print("Saved: fig_recovery.png")

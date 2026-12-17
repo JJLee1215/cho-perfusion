@@ -4,7 +4,7 @@ Compare two solutions of the same problem.
 run_comparison_perf_fed.py
     perfusion model with no outflow  vs  independent fed-batch model solved
     with LSODA                       ->  compare(), print_comparison()
-convergence.py
+run_rk4_step_eval.py
     RK4 at several step sizes        vs  RK4 with N = 10^6
                                      ->  convergence_rk4()
 """

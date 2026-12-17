@@ -1,7 +1,7 @@
 """Grid convergence for the perfusion model (R = 0):
 is our number of numerical points (N = 10^4, h = 0.002 day) enough?
 
-Usage:  python convergence.py      (about 1 min)
+Usage:  python run_rk4_step_eval.py      (about 1 min)
 """
 from cho.plots import plot_convergence
 from cho.solver import simulate

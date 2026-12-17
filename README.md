@@ -63,7 +63,6 @@ cho/
 ├── sensitivity.py  one-at-a-time sensitivity
 ├── stochastic.py   Monte Carlo (tau-leaping) version
 ├── verification.py comparing two solutions; grid convergence
-├── diagnostics.py  structural checks of the kinetics
 ├── tables.py       CSV output
 └── plots.py        every figure
 ```

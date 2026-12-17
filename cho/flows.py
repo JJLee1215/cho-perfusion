@@ -1,4 +1,7 @@
-"""Flow rates for each operating mode."""
+"""
+Calculation of flow rate for current stuate
+"""
+
 from .kinetics import kinetic_rates
 
 MODES = ("fedbatch", "perfusion", "recycle")

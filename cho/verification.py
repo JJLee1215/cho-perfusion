@@ -27,7 +27,7 @@ def print_comparison(result):
 # ------------------------------------------------------------
 # Grid convergence: how many numerical points are enough?
 # ------------------------------------------------------------
-from .model import bioreactor_odes          # noqa: E402
+from .model import perfusion_recycle_odes          # noqa: E402
 from .parameters import OP, PAR, Y0         # noqa: E402
 from .solver import simulate, solve_lsoda   # noqa: E402
 
@@ -43,7 +43,7 @@ def reference_final(mode, T_final=20):
     if mode == "recycle" or mode == "perfusion":
         return simulate(mode, N=1_000_000, T_final=T_final)[1][-1]
     t = np.array([0.0, T_final])
-    return solve_lsoda(bioreactor_odes, t, Y0, (mode, OP, PAR), rtol=1e-12, atol=1e-14)[-1]
+    return solve_lsoda(perfusion_recycle_odes, t, Y0, (mode, OP, PAR), rtol=1e-12, atol=1e-14)[-1]
 
 
 def convergence_rk4(mode, h_list, ref, idx, T_final=20):
@@ -63,7 +63,7 @@ def convergence_lsoda(mode, rtol_list, ref, idx, T_final=20):
     rows = []
     t = np.array([0.0, T_final])
     for rtol in rtol_list:
-        y, nfev = solve_lsoda(bioreactor_odes, t, Y0, (mode, OP, PAR),
+        y, nfev = solve_lsoda(perfusion_recycle_odes, t, Y0, (mode, OP, PAR),
                               rtol=rtol, atol=rtol * 1e-3, return_nfev=True)
         rows.append((rtol, nfev, abs(y[-1, idx] - ref[idx]) / abs(ref[idx])))
     return rows

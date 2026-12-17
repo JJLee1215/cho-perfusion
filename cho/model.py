@@ -1,11 +1,21 @@
 """Mass balances: d/dt of [X, S, W, P, V, M_harvest, M_fresh]."""
-import numpy as np
 
+import numpy as np
 from .flows import flow_rates
 from .kinetics import kinetic_rates
 
 
-def bioreactor_odes(t, y, mode, op, par):
+def perfusion_recycle_odes(t, y, mode, op, par):
+    """d/dt of [X, S, W, P, V, M_harvest, M_fresh] for one operating mode.
+
+    The reactor is perfusion with cell retention; `mode` selects how the
+    streams are set (see flows.py): "perfusion", "recycle", or "fedbatch",
+    the no-outflow limit of the same reactor that verify.py checks against an
+    independently written model.
+
+    Balances are written on amounts (concentration x volume) and converted
+    back to concentrations, so a changing volume dilutes correctly.
+    """
     X, S, W, P, V, M_harvest, M_fresh = y
     V = max(V, 1e-12)  # avoid division by zero
 
@@ -40,7 +50,7 @@ def bioreactor_odes(t, y, mode, op, par):
 def fedbatch_odes(t, z, op, par):
     """Independent fed-batch model, used only for verification.
 
-    Written separately from bioreactor_odes():
+    Written separately from perfusion_recycle_odes():
       - does NOT call flow_rates() (no modes, no bleed/harvest/recycle logic)
       - states are AMOUNTS, not concentrations: z = [XV, SV, WV, PV, V]
     Only kinetic_rates() is shared (kinetics are validated separately against

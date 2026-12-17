@@ -1,7 +1,7 @@
 """Classical fourth-order Runge-Kutta and a simulate() wrapper."""
 import numpy as np
 from scipy.integrate import solve_ivp 
-from .model import bioreactor_odes, fedbatch_odes 
+from .model import perfusion_recycle_odes, fedbatch_odes 
 from .parameters import OP, PAR, Y0
 
 
@@ -31,7 +31,7 @@ def rk4(f, t, y0, args, check_negative=True):
 def simulate(mode, y0=Y0, op=OP, par=PAR, T_final=20, N=10000, check_negative=True):
     """Run one operating mode. Returns time grid t and states y (N+1 x 7)."""
     t = np.linspace(0, T_final, N + 1)
-    return t, rk4(bioreactor_odes, t, y0, (mode, op, par), check_negative)
+    return t, rk4(perfusion_recycle_odes, t, y0, (mode, op, par), check_negative)
 
 
 def solve_lsoda(f, t, y0, args, rtol=1e-11, atol=1e-12, return_nfev=False):

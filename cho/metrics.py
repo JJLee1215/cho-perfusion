@@ -1,7 +1,29 @@
-"""Performance metrics from a finished run."""
+"""Performance metrics from a finished run.
 
-import numpy as np                       # noqa: E402
-from .kinetics import kinetic_rates      # noqa: E402
+A run gives t and y, 10001 rows of concentrations; these functions turn that
+into the handful of numbers the operating modes are compared on.
+
+    >>> t, y = simulate("recycle")                  # doctest: +SKIP
+    >>> window_kpis(t, y, OP, PAR)                  # doctest: +SKIP
+    {'productivity':   0.336674,   # g mAb / L reactor / day
+     'efficiency':     0.298074,   # g mAb / L fresh medium
+     'glucose_yield':  0.021365,   # g mAb / g glucose
+     'X_avg':         37.055156,   # 10^9 cells/L, averaged over the window
+     'S_avg':          6.045863,   # g/L glucose
+     'W_avg':          5.251208,   # g/L lactate
+     'P_avg':          0.196253,   # g/L mAb
+     'M_harvest':      6.733480,   # g mAb harvested in the window
+     'M_fresh':       22.589929,   # L fresh medium used
+     'M_glucose':    315.170401}   # g glucose consumed by the cells
+
+Every number belongs to a time window, so the window travels with them:
+window_label() writes it into print-outs and figure labels. The same run
+over days 16-20 gives productivity 0.365127 instead of 0.336674, because
+the first days are spent growing from X = 10 to the X_set of 40.
+"""
+
+import numpy as np                      
+from .kinetics import kinetic_rates 
 
 
 KPI_NAMES = ["productivity", "efficiency", "glucose_yield", "X_avg", "S_avg", "W_avg", "P_avg"]

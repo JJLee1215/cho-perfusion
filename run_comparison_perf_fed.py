@@ -1,7 +1,7 @@
 """Verification: our perfusion model in the no-outflow limit vs an
 independently written fed-batch model.
 
-Usage:  python verify.py
+Usage:  python run_comparison_perf_fed.py
 """
 from cho.plots import plot_fedbatch_check
 from cho.solver import simulate, simulate_fedbatch_ref

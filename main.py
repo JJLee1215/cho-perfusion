@@ -1,7 +1,7 @@
 """Run perfusion and recycle modes, print the comparison, save figures.
 
 Usage:  python main.py
-Verification against fed-batch:  python verify.py
+Verification against fed-batch:  python run_comparison_perf_fed.py
 """
 from cho.metrics import WINDOW, window_kpis, window_label
 from cho.parameters import OP, PAR

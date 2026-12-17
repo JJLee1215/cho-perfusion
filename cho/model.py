@@ -18,7 +18,7 @@ def perfusion_recycle_odes(t, y, mode, op, par):
 
     The reactor is perfusion with cell retention; `mode` selects how the
     streams are set (see flows.py): "perfusion", "recycle", or "fedbatch",
-    the no-outflow limit of the same reactor that verify.py checks against an
+    the no-outflow limit of the same reactor that run_comparison_perf_fed.py checks against an
     independently written model.
 
     Balances are written on amounts (concentration x volume) and converted

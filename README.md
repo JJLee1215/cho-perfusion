@@ -32,7 +32,7 @@ SciPy and Matplotlib installed).
 | Script | What it does | Time | Output |
 |---|---|---|---|
 | `main.py` | Conventional perfusion vs perfusion with recycling | 4 s | `fig2_perfusion_vs_recycle.png`, `fig3_performance.png` |
-| `verify.py` | Fed-batch limit: our RK4 model vs an independently written model solved with LSODA | 4 s | `fig_verify_fedbatch.png` |
+| `run_comparison_perf_fed.py` | Fed-batch limit: our RK4 model vs an independently written model solved with LSODA | 4 s | `fig_verify_fedbatch.png` |
 | `convergence.py` | Is the time step small enough? RK4 error vs N against an N = 10⁶ reference | 1 min | `fig_convergence.png` |
 | `montecarlo.py` | RK4 vs a stochastic (tau-leaping) model; noise falls as 1/√(cells) | 10 s | `fig_montecarlo.png` |
 | `run_sensitivity.py` | Kinetic parameters, initial conditions and operating conditions ±10 % | 15 s | `fig_tornado.png`, `fig_ic_sensitivity.png`, `fig_sensitivity_map.png`, `fig_operating_sensitivity.png` |

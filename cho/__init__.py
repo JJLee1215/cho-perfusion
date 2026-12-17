@@ -1,0 +1,1 @@
+"""CHO cell bioreactor model: fed-batch, perfusion, perfusion with recycle."""

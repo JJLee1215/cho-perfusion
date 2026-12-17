@@ -1,0 +1,16 @@
+services:
+  cho:
+    build:
+      context: .
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    image: cho-perfusion-dev
+    container_name: cho-dev
+    # Bind mount: this folder <-> /workspace (edits sync both ways, instantly)
+    volumes:
+      - ./:/workspace
+    working_dir: /workspace
+    stdin_open: true
+    tty: true
+    command: bash

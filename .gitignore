@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+
+# Local settings (UID/GID for Docker; compose has defaults)
+.env
+
+# Office temp/lock files and large slide decks
+~$*
+*.pptx
+
+# Generated result folders
+perfusion_results/
+cho_results/

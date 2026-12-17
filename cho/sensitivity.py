@@ -13,17 +13,39 @@ from .parameters import OP, PAR, Y0
 from .solver import simulate
 
 IC_NAMES = ["X0", "S0", "W0", "P0", "V0"]
+OP_KEYS = ["X_set", "VVD", "S_feed", "recycle_fraction"]
 
 
-def run_case(mode="recycle", par=PAR, op=OP, y0=Y0, N=10000, T_final=20,
-             window=WINDOW):
+def run_case(mode="recycle", par=PAR, op=OP, y0=Y0, window=WINDOW):
     """Simulate one case and return its KPIs over `window` (default: whole run)."""
-    t, y = simulate(mode, y0=y0, op=op, par=par, T_final=T_final, N=N)
+    t, y = simulate(mode, y0=y0, op=op, par=par)
     return window_kpis(t, y, op, par, *window)
 
 
+def _rel(num, den):
+    """num / den, or nan when the baseline KPI is zero (P_avg over an early
+    window, W_avg with no lactate) and the ratio would be meaningless."""
+    return num / den if den != 0 else np.nan
+
+
 def _pct(k, base):
-    return {n: 100 * (k[n] - base[n]) / base[n] if base[n] != 0 else np.nan for n in KPI_NAMES}
+    return {n: _rel(100 * (k[n] - base[n]), base[n]) for n in KPI_NAMES}
+
+
+def _one_at_a_time(nominal, run, frac, base):
+    """Perturb each entry of `nominal` ({key: value}) by +/- frac.
+
+    run(key, value) -> KPI dict comes from the caller, because parameters go
+    into run_case() through par= and operating conditions through op=.
+    Returns {key: {"plus": %change, "minus": %change, "S": normalized}}.
+    """
+    out = {}
+    for key, val in nominal.items():
+        kp = run(key, val * (1 + frac))
+        km = run(key, val * (1 - frac))
+        S = {n: _rel(kp[n] - km[n], 2 * frac * base[n]) for n in KPI_NAMES}
+        out[key] = {"plus": _pct(kp, base), "minus": _pct(km, base), "S": S}
+    return out
 
 
 def parameter_sensitivity(mode="recycle", frac=0.10, window=WINDOW):
@@ -33,14 +55,21 @@ def parameter_sensitivity(mode="recycle", frac=0.10, window=WINDOW):
     with S = (Y+ - Y-) / (2 * frac * Y0) for every KPI.
     """
     base = run_case(mode, window=window)
-    out = {}
-    for key, val in PAR.items():
-        kp = run_case(mode, par={**PAR, key: val * (1 + frac)}, window=window)
-        km = run_case(mode, par={**PAR, key: val * (1 - frac)}, window=window)
-        S = {n: (kp[n] - km[n]) / (2 * frac * base[n]) if base[n] != 0 else np.nan
-             for n in KPI_NAMES}
-        out[key] = {"plus": _pct(kp, base), "minus": _pct(km, base), "S": S}
-    return base, out
+
+    def run(key, value):
+        return run_case(mode, par={**PAR, key: value}, window=window)
+
+    return base, _one_at_a_time(PAR, run, frac, base)
+
+
+def operating_sensitivity(mode="recycle", keys=OP_KEYS, frac=0.10, window=WINDOW):
+    """Operating conditions +/- frac (same output format as parameter_sensitivity)."""
+    base = run_case(mode, window=window)
+
+    def run(key, value):
+        return run_case(mode, op={**OP, key: value}, window=window)
+
+    return base, _one_at_a_time({k: OP[k] for k in keys}, run, frac, base)
 
 
 def initial_condition_sensitivity(mode="recycle", frac=0.10, dP0=0.01, window=WINDOW):
@@ -53,7 +82,8 @@ def initial_condition_sensitivity(mode="recycle", frac=0.10, dP0=0.01, window=WI
         for sign, label in [(+1, "plus"), (-1, "minus")]:
             if name == "P0" and sign < 0:
                 continue
-            y0 = Y0.copy(); op = OP
+            y0 = Y0.copy()
+            op = OP
             if name == "P0":
                 y0[i] += dP0
             else:
@@ -74,25 +104,6 @@ def efficiency_sweep(key, values, mode="recycle", window=WINDOW):
         k = run_case(mode, op={**OP, key: v}, window=window)
         rows.append((v, k, _pct(k, base)))
     return base, rows
-
-
-
-
-
-OP_KEYS = ["X_set", "VVD", "S_feed", "recycle_fraction"]
-
-
-def operating_sensitivity(mode="recycle", keys=OP_KEYS, frac=0.10, window=WINDOW):
-    """Operating conditions +/- frac (same output format as parameter_sensitivity)."""
-    base = run_case(mode, window=window)
-    out = {}
-    for key in keys:
-        kp = run_case(mode, op={**OP, key: OP[key] * (1 + frac)}, window=window)
-        km = run_case(mode, op={**OP, key: OP[key] * (1 - frac)}, window=window)
-        S = {n: (kp[n] - km[n]) / (2 * frac * base[n]) if base[n] != 0 else np.nan
-             for n in KPI_NAMES}
-        out[key] = {"plus": _pct(kp, base), "minus": _pct(km, base), "S": S}
-    return base, out
 
 
 def compare_to_conventional(cases, window=WINDOW):

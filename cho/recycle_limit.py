@@ -17,7 +17,7 @@ import numpy as np
 
 from .metrics import WINDOW
 from .parameters import OP, PAR, Y0
-from .scenarios import H_STEP, simulate_scenarios
+from .scenario_solver import H_STEP, simulate_scenarios
 
 # 0 to 0.95 in steps of 0.001: fine enough to read the limit off the table.
 DEFAULT_RATIOS = np.round(np.arange(0, 951) / 1000, 3)

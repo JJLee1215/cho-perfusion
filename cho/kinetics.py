@@ -8,7 +8,7 @@ def kinetic_rates(X, S, W, par):
     """Return mu_g, mu_d, mu_X, q_S, q_W, q_P at the current state.
 
     S and W may be scalars or arrays of the same shape (one entry per run),
-    which lets many scenarios share one call (see scenarios.py, stochastic.py).
+    which lets many scenarios share one call (see scenario_solver.py, stochastic.py).
 
     One run, net growth rate mu_X [1/day]:
 

@@ -49,7 +49,7 @@ def window_kpis(t, y, op, par, t1=WINDOW[0], t2=WINDOW[1]):
     M_harvest [g], M_fresh [L], M_glucose [g]   totals over the window
 
     Harvest and fresh medium come from the cumulative states (columns 5, 6),
-    so the default window just reads the last row. scenarios.scenario_kpis()
+    so the default window just reads the last row. scenario_solver.scenario_kpis()
     returns the same keys, one array per run.
     """
     if not t[0] <= t1 < t2 <= t[-1]:

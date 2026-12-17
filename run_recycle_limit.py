@@ -15,7 +15,7 @@ from argparse import ArgumentParser
 
 from cho.plots import plot_recycle_boundary
 from cho.recycle_limit import print_summary, recycle_sweep
-from cho.scenarios import H_STEP
+from cho.scenario_solver import H_STEP
 from cho.tables import RESULTS_DIR, write_csv
 
 parser = ArgumentParser(description=__doc__)

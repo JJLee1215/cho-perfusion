@@ -1,20 +1,20 @@
 """Regression check: the vectorized scenarios must agree with solver.simulate().
 
-scenarios.py writes the perfusion/recycle balances a second time, per unit
+scenario_solver.py writes the perfusion/recycle balances a second time, per unit
 volume, so that hundreds of recycle ratios can be integrated at once. This
 script runs the same cases both ways and compares them, so the two routes
 cannot drift apart unnoticed.
 
 Harvested mAb, fresh medium, productivity and efficiency come from the same
 RK4 states and must match to round-off. The time averages are integrated by
-RK4 in scenarios.py but by the trapezoid rule in metrics.py, so they agree
+RK4 in scenario_solver.py but by the trapezoid rule in metrics.py, so they agree
 only to the trapezoid error (~1e-7 relative at h = 0.002).
 
 Usage:  python check_scenarios.py      (about 10 s)
 """
 from cho.metrics import KPI_NAMES, window_kpis
 from cho.parameters import OP, PAR
-from cho.scenarios import simulate_scenarios
+from cho.scenario_solver import simulate_scenarios
 from cho.solver import simulate
 
 CASES = [("perfusion", 0.0), ("recycle", 0.5)]

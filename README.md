@@ -57,7 +57,7 @@ cho/
 ├── flows.py        F_fresh, F_out, bleed, harvest, recycle per operating mode
 ├── model.py        mass balances: perfusion_recycle_odes() and an independent fedbatch_odes()
 ├── solver.py       hand-written RK4, simulate(), LSODA wrapper
-├── scenarios.py    the same balances vectorized: many scenarios in one integration
+├── scenario_solver.py  the same balances vectorized: many scenarios at once
 ├── metrics.py      KPIs over a time window (default: the whole run)
 ├── recycle_limit.py  recycle-ratio sweep, loss limit and optional economics
 ├── sensitivity.py  one-at-a-time sensitivity

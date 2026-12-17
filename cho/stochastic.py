@@ -14,6 +14,10 @@ with RK4.
 Method: tau-leaping on a scaled-down reactor. omega = number of cells per
 1 unit of X (10^9 cells/L in the real reactor); e.g. omega = 25 -> ~1000 cells
 at X_set = 40.
+
+WARNING: the bleed rule and the S, W, P balances below are hand-kept copies
+of flows.py and model.py. Nothing imports them and no check compares them,
+so edit them here too.
 """
 import numpy as np
 

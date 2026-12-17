@@ -34,12 +34,18 @@ PAR = {
 }
 
 # Operating conditions
-#
-# Where VVD comes from: at a cell-specific perfusion rate of 50 pL/cell/day,
-# holding X_set = 40e9 cells/L in 1 L needs 50e-12 * 40e9 * 1 = 2.0 L/day,
-# which is VVD * V0. The design also assumed a bleed around 0.20 /day; the
-# model settles at 0.37 /day instead, because the bleed follows the net
-# growth rate (see flows.py). Neither number is an input to the equations.
+'''
+Where VVD comes from: at a cell-specific perfusion rate of 50 pL/cell/day,
+holding X_set = 40e9 cells/L in 1 L needs 
+
+                    50e-12 * 40e9 * 1 = 2.0 L/day,
+
+which is VVD * V0. 
+The design also assumed a bleed around 0.20 /day; 
+the model settles at 0.37 /day instead, because the bleed follows the net
+growth rate (see flows.py). 
+Neither number is an input to the equations.
+'''
 OP = {
     "V0": 1.0,               # nominal working volume [L]: sets Q and scales productivity
     "VVD": 2.0,              # total liquid throughput [1/day]  -> Q = VVD * V0
@@ -52,6 +58,11 @@ OP = {
 }
 
 # Initial state. Order: [X, S, W, P, V, M_harvest, M_fresh]
+'''
+V starts at the nominal volume, so OP["V0"] is the one place to change it.
+Overriding op["V0"] at run time does not reach this array: pass a matching
+y0 as well (sensitivity.initial_condition_sensitivity does).
+'''
 Y0 = np.array([
     10.0,       # X  viable cells [10^9 cells/L]
     4.0,        # S  glucose [g/L]
@@ -61,6 +72,3 @@ Y0 = np.array([
     0.0,        # cumulative harvested mAb [g]
     0.0,        # cumulative fresh medium [L]
 ])
-# V starts at the nominal volume, so OP["V0"] is the one place to change it.
-# Overriding op["V0"] at run time does not reach this array: pass a matching
-# y0 as well (sensitivity.initial_condition_sensitivity does).

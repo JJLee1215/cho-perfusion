@@ -51,8 +51,8 @@ OP = {
     "VVD": 2.0,              # total liquid throughput [1/day]  -> Q = VVD * V0
     "X_set": 40.0,           # target VCD [10^9 cells/L], bleed starts here
     "S_feed": 20.0,          # glucose in fresh medium S_f [g/L]
-    "eta_S": 1.0,            # glucose recovered in recycle (run_cases.py also tries 0.80)
-    "eta_W": 0.0,            # lactate removed in recycle   (run_cases.py also tries 0.90)
+    "eta_S": 1.0,            # glucose recovered in recycle (check_cases.py also tries 0.80)
+    "eta_W": 0.0,            # lactate removed in recycle   (check_cases.py also tries 0.90)
     "recycle_fraction": 0.50,  # r: R = r * H
     "F_feed_fb": 0.1,        # fed-batch feed rate [L/day] (V: 1 -> 3 L in 20 days)
 }

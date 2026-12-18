@@ -1,10 +1,14 @@
-"""RK4 vs Monte Carlo for the perfusion model (R = 0).
+"""Purpose: compare the deterministic RK4 solution with a stochastic
+(tau-leaping) model of the same perfusion run.
 
-Only X is compared: cell division, death and bleed are the only random events;
-S, W, P are computed deterministically from X and just follow its fluctuations
-(see cho/stochastic.py).
+Output: cho_results/fig_montecarlo.png   left, single MC runs with their mean
+        and RK4; right, noise (CV) against the number of cells
 
-Usage:  python montecarlo.py      (about 30 s)
+Notes:  about 30 s. Only X is compared: cell division, death and bleed are the
+        only random events, while S, W and P are computed deterministically
+        from X and simply follow its fluctuations (see cho/stochastic.py). The
+        reactor is shrunk to 10^2-10^5 cells to make the noise visible; the CV
+        falls as 1/sqrt(cells), so a real reactor is effectively deterministic.
 """
 import numpy as np
 

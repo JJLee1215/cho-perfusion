@@ -259,8 +259,8 @@ def plot_case_comparison(conv, cases, path, window=WINDOW):
 
     conv:  KPI dict of the conventional-perfusion reference.
     cases: {name: KPI dict}. The % label over each bar is computed here, so a
-           single case (main.py) and a whole set of cases (run_cases.py) both
-           use this one figure.
+           single case (run_comparison_perf_recycle.py) and a whole set of
+           cases (check_cases.py) both use this one figure.
     """
     names = ["Conventional"] + list(cases)
     fig, axes = plt.subplots(1, 2, figsize=(9 + len(cases), 4.5))

@@ -1,15 +1,22 @@
-"""Largest recycle ratio that still keeps the product: sweep r from 0 to 0.95.
+"""Purpose: find the largest recycle ratio that still keeps the product,
+by sweeping r from 0 to 0.95.
 
-Each ratio is compared with conventional perfusion (r = 0) on the same time
-grid, so the difference is the recycling, not the numerics. The sweep is
-repeated at a finer step to show the answer does not depend on the step.
+Output: cho_results/fig_recycle_limit.png     product lost vs r, the same
+        zoomed on the limit, and medium saved against mAb lost
+        cho_results/recycle_sweep_h*.csv      one row per ratio
 
-Usage:  python run_recycle_limit.py                        (about 1 min)
-        python run_recycle_limit.py --prices 5 1 2000      (adds economics)
-        python run_recycle_limit.py --window 16 20         (late-window KPIs)
+Notes:  about 30 s. Every ratio is compared with conventional perfusion
+        (r = 0) on the same time grid, so the difference is the recycling and
+        not the numerics, and the whole sweep is repeated at half the step to
+        show the answer does not depend on it. Options:
 
-Prices are medium cost per L, return cost per L and product value per g, in
-one currency of your choice. Without them no economics is reported.
+          python run_recycle_limit.py --prices 5 1 2000   adds economics
+          python run_recycle_limit.py --window 16 20      KPI window in days
+          python run_recycle_limit.py --loss-limit 0.02   tolerate 2 %, not 5 %
+
+        Prices are medium cost per L, return cost per L and product value per
+        g, in one currency of your choice. Without them no economics is
+        reported.
 """
 from argparse import ArgumentParser
 

@@ -1,16 +1,14 @@
-"""Recycle operating study: how much do the recovery efficiencies matter?
+"""Purpose: find how much the two recycle recovery efficiencies matter,
+eta_S (glucose recovered) and eta_W (lactate removed).
 
-Both halves ask the same question about eta_S (glucose recovered) and
-eta_W (lactate removed), from two directions:
+Output: cho_results/fig_cases.png      four named cases vs conventional perfusion
+        cho_results/fig_recovery.png   each efficiency swept from 0 to 100 %
 
-  1. four named cases vs conventional perfusion   -> fig_cases.png
-  2. each efficiency swept from 0 to 100 %        -> fig_recovery.png
-
-The cases pick two operating points and are measured against conventional
-perfusion; the sweeps cover the whole range and are measured against the
-recycle base case. KPIs are taken over WINDOW, the whole run by default.
-
-Usage:  python run_cases.py      (about 8 s)
+Notes:  about 20 s. The two halves ask the same question from two directions.
+        The cases pick two operating points and are measured against
+        conventional perfusion; the sweeps cover the whole range and are
+        measured against the recycle base case. KPIs are taken over WINDOW,
+        the whole run by default.
 """
 from cho.metrics import WINDOW, window_label
 from cho.plots import plot_case_comparison, plot_efficiency_sweep

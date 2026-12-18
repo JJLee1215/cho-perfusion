@@ -1,7 +1,13 @@
-"""Run perfusion and recycle modes, print the comparison, save figures.
+"""Purpose: compare conventional perfusion (r = 0) with medium recycling.
 
-Usage:  python main.py
-Verification against fed-batch:  python run_comparison_perf_fed.py
+Output: cho_results/fig_perfusion_vs_recycle.png   X, S, W, P over 20 days
+        cho_results/fig_performance.png            productivity, medium efficiency
+
+Notes:  about 4 s. The headline result of the project: recycling returns part
+        of the harvest instead of fresh medium, which costs a little
+        productivity and saves a lot of medium. KPIs are taken over WINDOW,
+        the whole run by default. The model itself is verified by
+        run_comparison_perf_fed.py.
 """
 from cho.metrics import WINDOW, window_kpis, window_label
 from cho.parameters import OP, PAR

@@ -1,9 +1,14 @@
-"""Kinetic-parameter and initial-condition sensitivity (perfusion with recycle).
+"""Purpose: find which inputs the KPIs actually respond to, by moving each
+one 10 % up and down on its own.
 
-KPIs are taken over WINDOW, the whole run by default. Set WINDOW = (16, 20)
-below for the late window the earlier runs used.
+Output: cho_results/fig_tornado.png                 top 8 kinetic parameters
+        cho_results/fig_ic_sensitivity.png          initial conditions
+        cho_results/fig_sensitivity_map.png         16 parameters x 7 KPIs
+        cho_results/fig_operating_sensitivity.png   operating conditions
 
-Usage:  python run_sensitivity.py      (about 15 s)
+Notes:  about 1 min. Everything is measured on the recycle case. KPIs are
+        taken over WINDOW, the whole run by default; set WINDOW = (16, 20)
+        below for the late window the earlier runs used.
 """
 from cho.metrics import KPI_NAMES, WINDOW, window_label
 from cho.plots import (OP_LABELS, plot_ic_sensitivity, plot_sensitivity_map,

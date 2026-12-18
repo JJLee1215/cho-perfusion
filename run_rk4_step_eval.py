@@ -1,7 +1,14 @@
-"""Grid convergence for the perfusion model (R = 0):
-is our number of numerical points (N = 10^4, h = 0.002 day) enough?
+"""Purpose: check whether the RK4 step the model uses (h = 0.002 day,
+N = 10^4) is small enough.
 
-Usage:  python run_rk4_step_eval.py      (about 1 min)
+Output: cho_results/fig_convergence.png   left, X(t) where the bleed switches
+        on for each step size; right, relative error at day 20 vs step size
+
+Notes:  about 2 min, nearly all of it the N = 10^6 reference run. The script
+        prints a table and marks the step the code uses; it does not pick a
+        step for you. The error falls slower than fourth order because the
+        bleed controller switches at X = X_set, which makes the right-hand
+        side discontinuous.
 """
 from cho.plots import plot_convergence
 from cho.solver import simulate

@@ -1,7 +1,14 @@
-"""Verification: our perfusion model in the no-outflow limit vs an
+"""Purpose: verify the model by running it with no outflow against an
 independently written fed-batch model.
 
-Usage:  python run_comparison_perf_fed.py
+Output: cho_results/fig_verify_fedbatch.png   the two solutions overlaid,
+        one panel per state, with the largest relative difference per panel
+
+Notes:  about 4 s. Two things differ at once, so agreement checks both: the
+        equations (the general balances with B = H = R = 0, in concentrations,
+        against a standalone fed-batch model in amounts) and the integrator
+        (our fixed-step RK4 against SciPy's LSODA). Only kinetic_rates() is
+        shared between the two routes.
 """
 from cho.plots import plot_fedbatch_check
 from cho.solver import simulate, simulate_fedbatch_ref

@@ -34,6 +34,8 @@ improvement = (m_rc["efficiency"] - m_pf["efficiency"]) / m_pf["efficiency"] * 1
 print(f"\nImprovement in medium efficiency = {improvement:.2f}%")
 
 # 3. Figures
-plot_perfusion_vs_recycle(t_pf, y_pf, t_rc, y_rc, OP["X_set"], "fig2_perfusion_vs_recycle.png")
-plot_case_comparison(m_pf, {"Perfusion\n+ recycle": m_rc}, "fig3_performance.png",
-                     window=WINDOW)
+p1 = plot_perfusion_vs_recycle(t_pf, y_pf, t_rc, y_rc, OP["X_set"],
+                               "fig_perfusion_vs_recycle.png")
+p2 = plot_case_comparison(m_pf, {"Perfusion\n+ recycle": m_rc},
+                          "fig_performance.png", window=WINDOW)
+print(f"\nSaved: {p1}, {p2}")

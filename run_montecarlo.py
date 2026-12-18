@@ -39,5 +39,6 @@ cv_real = cvs[-1] * np.sqrt(n_cells[-1] / N_REAL)
 print(f"\nslope of log(CV) vs log(cells) = {slope:.2f}  (theory -0.5)")
 print(f"predicted CV in the real reactor ({N_REAL:.0e} cells) = {cv_real:.1e}")
 
-plot_mc_vs_rk4(t_rk, y_rk[:, 0], t_mc, Xs_show, n_cells, cvs, slope, N_REAL, "fig_montecarlo.png")
-print("\nSaved: fig_montecarlo.png")
+path = plot_mc_vs_rk4(t_rk, y_rk[:, 0], t_mc, Xs_show, n_cells, cvs, slope,
+                      N_REAL, "fig_montecarlo.png")
+print(f"\nSaved: {path}")

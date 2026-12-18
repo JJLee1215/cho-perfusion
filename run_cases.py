@@ -34,9 +34,9 @@ for name, (k, d) in res.items():
     print(f"{name:>30} {k['productivity']:7.4f} ({d['productivity']:+5.1f}%) "
           f"{k['efficiency']:.4f} ({d['efficiency']:+5.1f}%)")
 
-plot_case_comparison(conv, {name: k for name, (k, _) in res.items()},
-                     "fig_cases.png", window=WINDOW)
-print("\nSaved: fig_cases.png")
+path = plot_case_comparison(conv, {name: k for name, (k, _) in res.items()},
+                            "fig_cases.png", window=WINDOW)
+print(f"\nSaved: {path}")
 
 # 2. Each efficiency swept over its whole range. Base case: recycle r = 0.5
 sweeps = {}
@@ -49,7 +49,7 @@ for key, values in [("eta_S", ETA_S), ("eta_W", ETA_W)]:
         print(f"{v:6.0%} {k['productivity']:13.6f} {d['productivity']:+8.3f}% "
               f"{d['efficiency']:+8.3f}%")
 
-plot_efficiency_sweep(sweeps["eta_S"], sweeps["eta_W"], "fig_recovery.png")
+path = plot_efficiency_sweep(sweeps["eta_S"], sweeps["eta_W"], "fig_recovery.png")
 print("\nNote: changes below ~0.03 % are within the RK4 error at h = 0.002 day "
       "(run_rk4_step_eval.py).")
-print("Saved: fig_recovery.png")
+print(f"Saved: {path}")

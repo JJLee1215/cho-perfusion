@@ -34,12 +34,12 @@ for name, c in ic.items():
     print(f"  {name}:  +: {c['plus']['productivity']:+.4f}%   -: {minus}")
 
 # 3. Figures
-plot_tornado(sens, "fig_tornado.png",
-             "Top 8 kinetic parameters (perfusion with recycle)",
-             top=8, window=WINDOW)
-plot_ic_sensitivity(ic, "fig_ic_sensitivity.png", window=WINDOW)
-plot_sensitivity_map(sens, KPI_NAMES, "fig_sensitivity_map.png")
-print("\nSaved: fig_tornado.png, fig_ic_sensitivity.png, fig_sensitivity_map.png")
+paths = [plot_tornado(sens, "fig_tornado.png",
+                      "Top 8 kinetic parameters (perfusion with recycle)",
+                      top=8, window=WINDOW),
+         plot_ic_sensitivity(ic, "fig_ic_sensitivity.png", window=WINDOW),
+         plot_sensitivity_map(sens, KPI_NAMES, "fig_sensitivity_map.png")]
+print("\nSaved: " + ", ".join(str(p) for p in paths))
 
 # 4. Operating conditions +/- 10%
 _, op_sens = operating_sensitivity(MODE, window=WINDOW)
@@ -48,7 +48,7 @@ print(f"{'condition':>17} {'prod +10%':>10} {'prod -10%':>10} {'eff +10%':>9} {'
 for k, s in op_sens.items():
     print(f"{k:>17} {s['plus']['productivity']:+9.2f}% {s['minus']['productivity']:+9.2f}% "
           f"{s['plus']['efficiency']:+8.2f}% {s['minus']['efficiency']:+8.2f}%")
-plot_tornado(op_sens, "fig_operating_sensitivity.png",
-             "Operating-condition sensitivity (perfusion with recycle)",
-             labels=OP_LABELS, figsize=(8, 3.5), window=WINDOW)
-print("Saved: fig_operating_sensitivity.png")
+path = plot_tornado(op_sens, "fig_operating_sensitivity.png",
+                    "Operating-condition sensitivity (perfusion with recycle)",
+                    labels=OP_LABELS, figsize=(8, 3.5), window=WINDOW)
+print(f"Saved: {path}")

@@ -1,4 +1,11 @@
-"""Figures. Saved as PNG (no display in Docker)."""
+"""Figures. Saved as PNG (no display in Docker).
+
+A bare file name goes into tables.RESULTS_DIR, so every figure and every
+CSV lands in the same folder. Pass a path with a folder in it to override.
+Each plot function returns the path it wrote, for the caller to print.
+"""
+from pathlib import Path
+
 import matplotlib
 import numpy as np
 
@@ -6,16 +13,22 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 from .metrics import WINDOW, window_label  # noqa: E402
+from .tables import RESULTS_DIR  # noqa: E402
 
 BIO_STATES = [("Viable cells X", "10^9 cells/L"), ("Glucose S", "g/L"),
               ("Lactate W", "g/L"), ("mAb P", "g/L")]
 
 
 def _save(fig, path, dpi=200):
-    """Every figure ends the same way."""
+    """Every figure ends the same way. Returns the path written."""
+    path = Path(path)
+    if path.parent == Path("."):      # bare name -> the shared results folder
+        path = RESULTS_DIR / path
+    path.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()
     fig.savefig(path, dpi=dpi)
     plt.close(fig)
+    return path
 
 
 def plot_perfusion_vs_recycle(t_pf, y_pf, t_rc, y_rc, X_set, path):
@@ -28,7 +41,7 @@ def plot_perfusion_vs_recycle(t_pf, y_pf, t_rc, y_rc, X_set, path):
         ax.set(title=title, xlabel="Time (days)", ylabel=unit)
         ax.grid(True); ax.legend()
     fig.suptitle("Conventional Perfusion vs Medium Recycling", fontsize=15)
-    _save(fig, path)
+    return _save(fig, path)
 
 
 def plot_fedbatch_check(t, y_model, y_ref, result, path):
@@ -46,7 +59,7 @@ def plot_fedbatch_check(t, y_model, y_ref, result, path):
     axes[1, 2].axis("off")
     axes[1, 2].text(0.05, 0.5, "B = H = R = 0\nF_f = F_feed_fb", fontsize=13)
     fig.suptitle("Verification: perfusion model vs independent fed-batch model", fontsize=15)
-    _save(fig, path)
+    return _save(fig, path)
 
 
 def plot_convergence(results, h_code, tolerances, path, curves=None, n_ref=1_000_000,
@@ -102,7 +115,7 @@ def plot_convergence(results, h_code, tolerances, path, curves=None, n_ref=1_000
     ax.legend(title="Variable", loc="lower left")
 
     fig.suptitle("Perfusion (R = 0): how many numerical points?", fontsize=14)
-    _save(fig, path)
+    return _save(fig, path)
 
 
 
@@ -129,7 +142,7 @@ def plot_mc_vs_rk4(t_rk, X_rk, t_mc, Xs, n_cells, cvs, slope, n_real, path, n_sh
            title="Random noise vanishes as cell number grows")
     a2.grid(True, which="major"); a2.legend(loc="lower left")
 
-    _save(fig, path)
+    return _save(fig, path)
 
 
 
@@ -163,14 +176,18 @@ def plot_tornado(sens, path, title, labels=PAR_LABELS, kpi="productivity",
         keys = keys[-top:]
     y = np.arange(len(keys))
     fig, ax = plt.subplots(figsize=figsize)
-    ax.barh(y, [sens[k]["plus"][kpi] for k in keys], color="C0", label=f"+{frac:.0%}")
-    ax.barh(y, [sens[k]["minus"][kpi] for k in keys], color="C1", label=f"-{frac:.0%}")
+    # Side by side, not on top of each other: when +frac and -frac move the KPI
+    # the same way (K_d_W, K_I_S, K_W, Y_X_W do), overlapping bars hide one.
+    ax.barh(y + 0.2, [sens[k]["plus"][kpi] for k in keys], 0.4,
+            color="C0", label=f"+{frac:.0%}")
+    ax.barh(y - 0.2, [sens[k]["minus"][kpi] for k in keys], 0.4,
+            color="C1", label=f"-{frac:.0%}")
     ax.axvline(0, color="k", lw=0.8)
     ax.set_yticks(y, [labels.get(k, k) for k in keys])
     ax.set(xlabel=f"Change in {KPI_LABELS[kpi].lower()} ({window_label(window)}) (%)",
            title=title)
     ax.grid(axis="x", alpha=0.4); ax.legend(loc="lower right")
-    _save(fig, path)
+    return _save(fig, path)
 
 
 def plot_ic_sensitivity(ic, path, kpi="productivity", window=WINDOW):
@@ -186,7 +203,7 @@ def plot_ic_sensitivity(ic, path, kpi="productivity", window=WINDOW):
     ax.set(xlabel=f"Change in {KPI_LABELS[kpi].lower()} ({window_label(window)}) (%)",
            title="Initial-condition sensitivity")
     ax.grid(axis="x", alpha=0.4); ax.legend(loc="lower right")
-    _save(fig, path)
+    return _save(fig, path)
 
 
 def plot_sensitivity_map(sens, kpis, path, unreliable=()):
@@ -216,7 +233,7 @@ def plot_sensitivity_map(sens, kpis, path, unreliable=()):
     note = (" (" + ", ".join(KPI_LABELS[n] for n in unreliable) + " n/a: baseline ≈ 0)"
             if unreliable else "")
     ax.set_title("Normalized sensitivity" + note)
-    _save(fig, path)
+    return _save(fig, path)
 
 
 def plot_efficiency_sweep(rows_S, rows_W, path):
@@ -232,7 +249,7 @@ def plot_efficiency_sweep(rows_S, rows_W, path):
         ax.grid(alpha=0.4)
     axes[0].set_ylabel("Change vs base case (%)")
     axes[0].legend()
-    _save(fig, path)
+    return _save(fig, path)
 
 
 
@@ -258,26 +275,41 @@ def plot_case_comparison(conv, cases, path, window=WINDOW):
         ax.set(ylabel=ylabel,
                title=f"{KPI_LABELS[key]} ({window_label(window)}) vs conventional")
         ax.tick_params(axis="x", rotation=15); ax.grid(axis="y", alpha=0.4)
-    _save(fig, path)
+    return _save(fig, path)
 
-def plot_recycle_boundary(columns, rows, summary, path):
-    """Left: product lost vs recycle ratio, with the tolerated-loss line.
-    Right: the trade-off, medium saved against mAb lost."""
+def plot_recycle_boundary(columns, rows, summary, path, zoom=(-4.0, 2.0)):
+    """Left: product lost vs recycle ratio. Middle: the same, zoomed on the
+    limit. Right: the trade-off, medium saved against mAb lost.
+
+    zoom: how far below and above the limit the middle panel reaches, in
+    percentage points of r. Ignored when no ratio is feasible.
+    """
     table = np.array(rows, dtype=float)
     col = {name: table[:, i] for i, name in enumerate(columns)}
     r, loss, saved, lost = col["r"], col["loss_pct"], col["saved_L"], col["lost_g"]
     limit, limit_pct = summary["limit_r"], 100 * summary["loss_limit"]
 
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 5))
-    a1.plot(100 * r, loss, color="C0", lw=2)
-    a1.axhline(limit_pct, color="C1", ls="--", label=f"{limit_pct:g}% limit")
+    fig, (a1, az, a2) = plt.subplots(1, 3, figsize=(18, 5))
+    for ax in (a1, az):
+        ax.plot(100 * r, loss, color="C0", lw=2)
+        ax.axhline(limit_pct, color="C1", ls="--", label=f"{limit_pct:g}% limit")
+        if np.isfinite(limit):
+            ax.axvline(100 * limit, color="C3", lw=1.2)
+            ax.plot([100 * limit], [summary["limit_loss_pct"]], "*", color="C3", ms=14,
+                    label=f"largest r = {limit:.3f}")
+        ax.set(xlabel="Recycle ratio r (%)", ylabel="Product lost vs conventional (%)")
+        ax.grid(alpha=0.4); ax.legend(loc="upper left")
+    a1.set_title(f"How far r can go ({window_label(summary['window'])})")
+
     if np.isfinite(limit):
-        a1.axvline(100 * limit, color="C3", lw=1.2)
-        a1.plot([100 * limit], [summary["limit_loss_pct"]], "*", color="C3", ms=14,
-                label=f"largest r = {limit:.3f}")
-    a1.set(xlabel="Recycle ratio r (%)", ylabel="Product lost vs conventional (%)",
-           title=f"How far r can go ({window_label(summary['window'])})")
-    a1.grid(alpha=0.4); a1.legend(loc="upper left")
+        lo, hi = 100 * limit + zoom[0], 100 * limit + zoom[1]
+        inside = (100 * r >= lo) & (100 * r <= hi)
+        az.set_xlim(lo, hi)
+        if inside.any():
+            pad = 0.05 * max(np.ptp(loss[inside]), 1e-12)
+            az.set_ylim(loss[inside].min() - pad, loss[inside].max() + pad)
+    az.set_title(f"Zoom on the limit (r = {lo:g}-{hi:g} %)" if np.isfinite(limit)
+                 else "Zoom: no feasible r")
 
     a2.plot(lost, saved, color="C0", lw=2)
     if np.isfinite(limit):
@@ -288,4 +320,4 @@ def plot_recycle_boundary(columns, rows, summary, path):
            title="Trade-off: medium saved per gram of mAb given up")
     a2.grid(alpha=0.4)
 
-    _save(fig, path)
+    return _save(fig, path)

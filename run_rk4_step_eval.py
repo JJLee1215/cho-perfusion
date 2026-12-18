@@ -37,6 +37,7 @@ for k, h in enumerate(H_LIST):
     mark = "  <- code setting" if h == H_CODE else ""
     print(f"{h:9.0e} {N:7d} {errs}{mark}")
 
-plot_convergence(results, H_CODE, TOLERANCES, "fig_convergence.png",
-                 curves=curves, n_ref=N_REF, zoom=(2.9, 3.5), ylim=(38.5, 40.6))
-print("\nSaved: fig_convergence.png")
+path = plot_convergence(results, H_CODE, TOLERANCES, "fig_convergence.png",
+                        curves=curves, n_ref=N_REF, zoom=(2.9, 3.5),
+                        ylim=(38.5, 40.6))
+print(f"\nSaved: {path}")

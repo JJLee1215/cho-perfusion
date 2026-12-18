@@ -45,5 +45,5 @@ for h in (H_STEP, H_STEP / 2):
     if main is None:
         main = (columns, rows, summary)
 
-plot_recycle_boundary(*main, "fig_recycle_limit.png")
-print("\nSaved: fig_recycle_limit.png")
+path = plot_recycle_boundary(*main, "fig_recycle_limit.png")
+print(f"\nSaved: {path}")

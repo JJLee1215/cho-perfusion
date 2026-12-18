@@ -1,89 +1,133 @@
-# CHO perfusion model — Docker dev environment
+# CHO perfusion bioreactor model
 
-Dynamic model of a CHO perfusion bioreactor producing a monoclonal antibody,
-with and without medium recycling: mass balances solved with a hand-written
-RK4, verified against SciPy's LSODA and against a Monte Carlo simulation.
+## 1. Purpose
 
-## 1. First time (build + start)
+This project models a CHO perfusion bioreactor producing a monoclonal
+antibody, with and without medium recycling. The mass balances are solved
+with a hand-written fixed-step RK4, checked against SciPy's LSODA, a grid
+convergence study and a stochastic (tau-leaping) model. It answers two
+questions: how much fresh medium recycling saves, and how far the recycle
+ratio can be pushed before the product is lost.
+
+## 2. How to run
+
+Every script is run from the project root. Results are written to
+`cho_results/`.
+
+### 2.1 Docker
+
 ```bash
-docker compose up -d --build
+docker compose up -d --build          # first time only
+docker compose exec cho bash          # enter the container
+python run_comparison_perf_recycle.py
 ```
 
-## 2. Enter the container
+The project folder is mounted at `/workspace`, not copied: edits sync both
+ways and results appear on your computer. Stop with `docker compose stop`,
+start again with `docker compose start`. Rebuild only when
+`requirements.txt` changes.
+
+On Linux and macOS, put your ids in `.env` before the first build, so files
+made in the container belong to you:
+
 ```bash
-docker compose exec cho bash
+printf "UID=%s\nGID=%s\n" "$(id -u)" "$(id -g)" > .env
 ```
-The project folder is **mounted** at `/workspace` (not copied), so editing a
-file on your computer changes it in the container and the other way round —
-no rebuild needed. Figures and CSVs appear in the same folder on your computer.
 
-## 3. Stop / restart
+### 2.2 Virtual environment
+
+Needs Python 3.12.
+
 ```bash
-docker compose stop      # stop
-docker compose start     # start again
-docker compose down      # remove container (your files stay)
+python -m venv .venv
+.venv\Scripts\activate                # Windows
+source .venv/bin/activate             # Linux / macOS
+pip install -r requirements.txt
+python run_comparison_perf_recycle.py
 ```
-Rebuild only when `requirements.txt` changes: `docker compose up -d --build`.
 
-## Scripts
-Run them from `/workspace` inside the container (or anywhere with NumPy,
-SciPy and Matplotlib installed).
+### 2.3 Google Colab
 
-| Script | What it does | Time | Output |
+Colab already has NumPy, SciPy and Matplotlib, so only the code is needed.
+
+```python
+!git clone <repository-url> cho-docker
+%cd cho-docker
+!python run_comparison_perf_recycle.py
+```
+
+Without a repository, upload the folder to Colab and `%cd` into it. The
+`%cd` matters: a script imports `cho/` from the folder it sits in, so it
+must stay next to the package.
+
+Figures are saved as files, never displayed. To see one:
+
+```python
+from IPython.display import Image
+Image("cho_results/fig_performance.png")
+```
+
+## 3. File structure
+
+### Scripts (project root)
+
+| Script | What it does | Time | Figures |
 |---|---|---|---|
-| `main.py` | Conventional perfusion vs perfusion with recycling | 4 s | `fig2_perfusion_vs_recycle.png`, `fig3_performance.png` |
-| `run_comparison_perf_fed.py` | Fed-batch limit: our RK4 model vs an independently written model solved with LSODA | 4 s | `fig_verify_fedbatch.png` |
-| `run_rk4_step_eval.py` | Is the time step small enough? RK4 error vs N against an N = 10⁶ reference | 1 min | `fig_convergence.png` |
-| `montecarlo.py` | RK4 vs a stochastic (tau-leaping) model; noise falls as 1/√(cells) | 10 s | `fig_montecarlo.png` |
-| `run_sensitivity.py` | Kinetic parameters, initial conditions and operating conditions ±10 % | 15 s | `fig_tornado.png`, `fig_ic_sensitivity.png`, `fig_sensitivity_map.png`, `fig_operating_sensitivity.png` |
-| `run_cases.py` | Recycle operating study: four named cases vs conventional perfusion, then η_S and η_W swept from 0 to 100 % | 8 s | `fig_cases.png`, `fig_recovery.png` |
-| `run_recycle_limit.py` | Largest recycle ratio r within a tolerated product loss, with optional economics | 20 s | `fig_recycle_limit.png`, `cho_results/*.csv` |
-| `check_scenarios.py` | Regression check: the vectorized scenarios must match `solver.simulate()` | 10 s | console |
-| `check_lactate.py` | Structural check of the lactate kinetics: bounds on q_W vs a scan and a run | 4 s | console |
+| `run_comparison_perf_recycle.py` | Conventional perfusion vs perfusion with recycling. **Start here.** | 4 s | `fig_perfusion_vs_recycle`, `fig_performance` |
+| `run_comparison_perf_fed.py` | Verification: the model in its no-outflow limit vs an independently written fed-batch model solved with LSODA | 4 s | `fig_verify_fedbatch` |
+| `run_rk4_step_eval.py` | Is the RK4 step small enough? Error vs step size against an N = 10⁶ reference | 2 min | `fig_convergence` |
+| `run_montecarlo.py` | RK4 vs a stochastic (tau-leaping) model; noise falls as 1/√(cells) | 30 s | `fig_montecarlo` |
+| `run_sensitivity.py` | Kinetic parameters, initial conditions and operating conditions ±10 % | 1 min | `fig_tornado`, `fig_ic_sensitivity`, `fig_sensitivity_map`, `fig_operating_sensitivity` |
+| `run_cases.py` | Four recycle cases vs conventional perfusion, then η_S and η_W swept from 0 to 100 % | 20 s | `fig_cases`, `fig_recovery` |
+| `run_recycle_limit.py` | Largest recycle ratio within a tolerated product loss, with optional economics | 30 s | `fig_recycle_limit`, plus CSV tables |
+| `check_scenarios.py` | Regression check: the vectorized solver must match `solver.simulate()` | 10 s | console |
+| `check_lactate.py` | Structural check of the lactate kinetics: analytic bounds on q_W vs a numerical scan | 4 s | console |
 
 `run_recycle_limit.py` takes options:
+
 ```bash
 python run_recycle_limit.py --prices 5 1 2000   # medium cost/L, return cost/L, product value/g
-python run_recycle_limit.py --window 16 20      # KPI window in days (default: 0 20)
+python run_recycle_limit.py --window 16 20      # KPI window in days (default 0 20)
 python run_recycle_limit.py --loss-limit 0.02   # tolerate 2 % product loss instead of 5 %
 ```
 
-## Package layout
+### Package
+
 ```
 cho/
-├── parameters.py   PAR (kinetics), OP (operating conditions), Y0 (initial state)
-├── kinetics.py     specific rates per cell; takes scalars or arrays
-├── flows.py        F_fresh, F_out, bleed, harvest, recycle per operating mode
-├── model.py        mass balances: perfusion_recycle_odes() and an independent fedbatch_odes()
-├── solver.py       hand-written RK4, simulate(), LSODA wrapper
+├── parameters.py       PAR (kinetics), OP (operating conditions), Y0 (initial state)
+├── kinetics.py         specific rates per cell; takes scalars or arrays
+├── flows.py            fresh feed, outflow, bleed, harvest, recycle per mode
+├── model.py            mass balances: perfusion_recycle_odes(), fedbatch_odes()
+├── solver.py           hand-written RK4, simulate(), LSODA wrapper
 ├── scenario_solver.py  the same balances vectorized: many scenarios at once
-├── metrics.py      KPIs over a time window (default: the whole run)
-├── recycle_limit.py  recycle-ratio sweep, loss limit and optional economics
-├── sensitivity.py  one-at-a-time sensitivity
-├── stochastic.py   Monte Carlo (tau-leaping) version
-├── verification.py comparing two solutions; grid convergence
-├── tables.py       CSV output
-└── plots.py        every figure
+├── metrics.py          KPIs over a time window
+├── sensitivity.py      one-at-a-time sensitivity
+├── recycle_limit.py    recycle-ratio sweep, loss limit, optional economics
+├── stochastic.py       Monte Carlo (tau-leaping) version
+├── verification.py     comparing two solutions; grid convergence
+├── plots.py            every figure
+└── tables.py           CSV output
 ```
 
-State vector (7): `[X, S, W, P, V, M_harvest, M_fresh]` — viable cells
-[10⁹ cells/L], glucose [g/L], lactate [g/L], mAb [g/L], volume [L], and the
-cumulative harvested mAb [g] and fresh medium [L].
+### Other files
 
-## KPI window
+| File | |
+|---|---|
+| `cho_results/` | every figure and CSV, created on the first run and not tracked by git |
+| `requirements.txt` | NumPy, SciPy, Matplotlib — pinned versions |
+| `Dockerfile`, `docker-compose.yml`, `.env` | the container; `.env` holds your UID/GID and is not tracked |
+| `perfusion_study.py` | a separate, self-contained script that reproduces the analysis in one file. It does not import `cho/` and is left unchanged |
+
+### State vector
+
+`[X, S, W, P, V, M_harvest, M_fresh]` — viable cells [10⁹ cells/L], glucose
+[g/L], lactate [g/L], mAb [g/L], volume [L], and the cumulative harvested
+mAb [g] and fresh medium [L].
+
+### KPI window
+
 Performance is reported over a window `(t1, t2)` in days, set by
-`cho.metrics.WINDOW` and **day 0–20 (the whole run) by default**. Pass
+`cho.metrics.WINDOW`. The default is day 0–20, the whole run. Pass
 `window=(16, 20)` to any `cho.sensitivity` function, or edit `WINDOW` at the
-top of a run script, to use the late window instead; `metrics.late_window_kpis()`
-is kept for that case.
-
-## `perfusion_study.py`
-A separate, self-contained script that reproduces the report's analysis in one
-file. It does not import `cho/` and is left unchanged; `check_scenarios.py`
-and the table below exist so the two stay comparable. See
-`perfusion_study_comparison.docx` for a feature-by-feature comparison.
-
-## Linux/Mac: file ownership
-Put your ids in `.env` (`id -u`, `id -g`) before the first build, so files
-created in the container belong to you. `.env` is not tracked by git;
-`docker-compose.yml` falls back to 1000:1000.
+top of a run script, to use the late window instead.

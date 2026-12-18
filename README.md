@@ -78,6 +78,41 @@ pip install -r requirements.txt
 python run_comparison_perf_recycle.py
 ```
 
+### 2.5 Google Colab
+
+Nothing to install. Open a new notebook at <https://colab.new>, paste this
+into one cell and run it. It downloads the project, runs all six `run_*.py`
+programs and shows their printed results and figures below the cell. It takes
+a few minutes.
+
+```python
+# 1. Download the project
+%cd /content
+!rm -rf cho-perfusion
+!git clone https://github.com/JJLee1215/cho-perfusion.git
+%cd /content/cho-perfusion
+
+# 2. Run every run_*.py and show its figures
+from pathlib import Path
+from IPython.display import Image, display
+
+shown = set()
+for script in sorted(Path(".").glob("run_*.py")):
+    print(f"\n{'=' * 70}\n{script}\n{'=' * 70}")
+    !python {script}
+    for fig in sorted(Path("cho_results").glob("*.png")):
+        if fig.name not in shown:
+            shown.add(fig.name)
+            print(fig)
+            display(Image(str(fig), width=900))
+
+print("\nAll programs have been run.")
+```
+
+The source files are in the folder panel on the left, under `cho-perfusion`.
+Colab deletes the files when the session ends, so download any results you
+want to keep.
+
 ## 3. Project structure
 
 ```
